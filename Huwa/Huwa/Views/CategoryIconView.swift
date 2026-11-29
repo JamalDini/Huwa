@@ -1,0 +1,93 @@
+//
+//  CategoryIconView.swift
+//
+
+import SwiftUI
+
+/// Small sand square with a symbol (list rows, info tiles).
+struct CategoryIcon: View {
+    let symbol: String
+    var size: CGFloat = 56
+
+    var body: some View {
+        Image(systemName: symbol)
+            .font(.system(size: size * 0.42, weight: .medium))
+            .foregroundStyle(Theme.brown)
+            .frame(width: size, height: size)
+            .background(Theme.sand, in: .rect(cornerRadius: size * 0.25))
+            .accessibilityHidden(true)
+    }
+}
+
+
+/// Shows default image when an activity has no photo yet.
+struct CoverView: View {
+    let symbol: String
+    var height: CGFloat = 150
+
+    var body: some View {
+        ZStack {
+            Theme.coverGradient
+            Circle()
+                .fill(.white.opacity(0.10))
+                .frame(width: height * 0.9)
+                .offset(x: height * 0.55, y: -height * 0.3)
+            Circle()
+                .fill(.white.opacity(0.07))
+                .frame(width: height * 0.8)
+                .offset(x: -height * 0.6, y: height * 0.4)
+            Image(systemName: symbol)
+                .font(.system(size: height * 0.32, weight: .light))
+                .foregroundStyle(.white)
+        }
+        .frame(height: height)
+        .frame(maxWidth: .infinity)
+        .clipped()
+        .accessibilityHidden(true)
+    }
+}
+
+
+struct RemoteImage: View {
+    let urlString: String?
+    let symbol: String
+    var height: CGFloat = 160
+
+    var body: some View {
+        if let urlString, let url = URL(string: urlString) {
+            AsyncImage(url: url) { phase in
+                if let image = phase.image {
+                    image.resizable().scaledToFill()
+                } else {
+                    CoverView(symbol: symbol, height: height)
+                }
+            }
+            .frame(height: height)
+            .frame(maxWidth: .infinity)
+            .clipped()
+        } else {
+            CoverView(symbol: symbol, height: height)
+        }
+    }
+}
+
+
+#Preview("CategoryIcon") {
+    HStack {
+        CategoryIcon(symbol: "paintpalette")
+        CategoryIcon(symbol: "camera", size: 34)
+    }
+    .padding()
+    .huwaScreenBackground()
+}
+
+#Preview("CoverView") {
+    CoverView(symbol: "paintpalette")
+}
+
+#Preview("RemoteImage") {
+    VStack {
+        RemoteImage(urlString: nil, symbol: "water.waves", height: 150)
+        RemoteImage(urlString: "https://picsum.photos/600/400", symbol: "camera", height: 150)
+    }
+}
