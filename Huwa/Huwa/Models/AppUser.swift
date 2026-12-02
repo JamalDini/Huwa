@@ -4,8 +4,8 @@
 
 import Foundation
 
-struct AppUser: Identifiable, Hashable {
-    let id = UUID()
+struct AppUser: Identifiable, Hashable, Codable {
+    var id: String = UUID().uuidString
     var firstName: String
     var lastName: String
     var email: String
@@ -17,14 +17,14 @@ struct AppUser: Identifiable, Hashable {
     var points: Int
     var isProfilePublic: Bool
     var isSuspended: Bool
-    var followingIds: [UUID]
-    var savedActivityIds: [UUID]
+    var followingIds: [String]
+    var savedActivityIds: [String]
     var searchRadiusKm: Double
     /// Shown instead of the name for providers and hosts, e.g. "Sand Studio Bahrain"
     var businessName: String?
 }
 
-enum UserRole: String, CaseIterable {
+enum UserRole: String, CaseIterable, Codable {
     case explorer = "Explorer"
     case host = "Community Host"
     case provider = "Activity Provider"
