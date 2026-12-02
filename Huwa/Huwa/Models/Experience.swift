@@ -4,10 +4,10 @@
 
 import Foundation
 
-/// One item in the user's Hobby Log.
-struct ExperienceEntry: Identifiable, Hashable {
-    let id = UUID()
-    var userId: UUID
+// item in the user's Hobby Log.
+struct ExperienceEntry: Identifiable, Hashable, Codable {
+    var id: String = UUID().uuidString
+    var userId: String
     var title: String
     var category: String
     var date: Date
@@ -18,43 +18,41 @@ struct ExperienceEntry: Identifiable, Hashable {
     var rating: Int
     /// true = from a booking (full points), false = added by the user (half points)
     var isVerified: Bool
-    var activityId: UUID?
+    var activityId: String?
     var isPublic: Bool
     var photoURLs: [String]
     var points: Int
 }
 
-struct Badge: Identifiable, Hashable {
-    let id = UUID()
+struct Badge: Identifiable, Hashable, Codable {
+    var id: String
     var title: String
     var symbol: String
     var requirement: String
-    /// nil is acceptable since any category counts
     var category: String?
     var target: Int
     var rewardPoints: Int
-    /// A real reward, e.g. "10% off Horse Riding"
     var reward: String?
 
     static let allBadges = [
-        Badge(title: "First Step", symbol: "figure.walk", requirement: "Log your first experience", category: nil, target: 1, rewardPoints: 50, reward: nil),
-        Badge(title: "Clay Hands", symbol: "paintpalette", requirement: "Try 3 arts activities", category: "Arts & Crafts", target: 3, rewardPoints: 150, reward: "10% off at Clay Studio Bahrain"),
-        Badge(title: "Sea Explorer", symbol: "water.waves", requirement: "Try 3 water activities", category: "Water Sports", target: 3, rewardPoints: 150, reward: "Free kayak rental"),
-        Badge(title: "Explorer 10", symbol: "map", requirement: "Log 10 experiences", category: nil, target: 10, rewardPoints: 300, reward: "BHD 5 voucher")
+        Badge(id: "first-step", title: "First Step", symbol: "figure.walk", requirement: "Log your first experience", category: nil, target: 1, rewardPoints: 50, reward: nil),
+        Badge(id: "clay-hands", title: "Clay Hands", symbol: "paintpalette", requirement: "Try 3 arts activities", category: "Arts & Crafts", target: 3, rewardPoints: 150, reward: "10% off at Clay Studio Bahrain"),
+        Badge(id: "sea-explorer", title: "Sea Explorer", symbol: "water.waves", requirement: "Try 3 water activities", category: "Water Sports", target: 3, rewardPoints: 150, reward: "Free kayak rental"),
+        Badge(id: "explorer-10", title: "Explorer 10", symbol: "map", requirement: "Log 10 experiences", category: nil, target: 10, rewardPoints: 300, reward: "BHD 5 voucher")
     ]
 }
 
-struct EarnedBadge: Identifiable, Hashable {
-    let id = UUID()
-    var userId: UUID
-    var badgeId: UUID
+struct EarnedBadge: Identifiable, Hashable, Codable {
+    var id: String = UUID().uuidString
+    var userId: String
+    var badgeId: String
     var date: Date
     var rewardCode: String?
 }
 
-/// Ranks from points.
-struct Rank: Identifiable, Hashable {
-    let id = UUID()
+// Ranks from points.
+struct Rank: Identifiable, Hashable, Codable {
+    var id: String = UUID().uuidString
     var title: String
     var minimumPoints: Int
     var perk: String
