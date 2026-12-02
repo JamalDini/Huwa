@@ -4,14 +4,14 @@
 
 import Foundation
 
-struct Activity: Identifiable, Hashable {
-    let id = UUID()
+struct Activity: Identifiable, Hashable, Codable{
+    var id = UUID().uuidString
     var title: String
     var summary: String
     var category: String
     var symbol: String
     var difficulty: Difficulty
-    var providerId: UUID
+    var providerId: String
     var providerName: String
     /// Price per person in BHD. 0 means free.
     var price: Double
@@ -31,22 +31,22 @@ struct Activity: Identifiable, Hashable {
 }
 
 /// One time slot for an activity.
-struct ActivitySession: Identifiable, Hashable {
-    let id = UUID()
-    var activityId: UUID
+struct ActivitySession: Identifiable, Hashable, Codable {
+    var id = UUID().uuidString
+    var activityId: String
     var date: Date
     var capacity: Int
     var bookedCount: Int
 }
 
-enum Difficulty: String, CaseIterable {
+enum Difficulty: String, CaseIterable, Codable {
     case beginner = "Beginner"
     case intermediate = "Intermediate"
     case advanced = "Advanced"
 }
 
 /// Used by activities, events and role applications.
-enum ApprovalStatus: String, CaseIterable {
+enum ApprovalStatus: String, CaseIterable, Codable {
     case pending = "Pending"
     case approved = "Approved"
     case rejected = "Rejected"
