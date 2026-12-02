@@ -14,9 +14,9 @@ struct ExperienceEntry: Identifiable, Hashable, Codable {
     var durationMinutes: Int
     var locationName: String
     var notes: String
-    /// 0 = not rated, 1 to 5 stars
+    // 0 = not rated, 1 to 5 stars
     var rating: Int
-    /// true = from a booking (full points), false = added by the user (half points)
+    // true = from a booking (full points), false = added by the user (half points)
     var isVerified: Bool
     var activityId: String?
     var isPublic: Bool

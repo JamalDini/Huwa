@@ -17,7 +17,7 @@ struct CommunityEvent: Identifiable, Hashable {
     var latitude: Double
     var longitude: Double
     var capacity: Int
-    /// 0 means free RSVP
+    // 0 means free RSVP
     var ticketPrice: Double
     var attendeeIds: [UUID]
     var whatToBring: [String]

@@ -45,7 +45,7 @@ struct RoleTabView: View {
     }
 }
 
-/// Empty screen used as placeholder
+// Empty screen used as placeholder
 struct PlaceholderScreen: View {
     let title: String
 

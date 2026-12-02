@@ -8,27 +8,27 @@
 import SwiftUI
 
 enum Theme {
-    /// #553321 light / lighter brown in dark mode. Also the app main/accent colour.
+    // #553321 light / lighter brown in dark mode. Also the app main/accent colour.
     static let brown = Color("BrandBrown")
-    /// #E4D7C5 light / deep brown-grey in dark mode. For chips, tags, icon backgrounds.
+    // #E4D7C5 light / deep brown-grey in dark mode. For chips, tags, icon backgrounds.
     static let sand = Color("BrandSand")
-    /// #B07A4F caramel highlight (For badges, progress).
+    // #B07A4F caramel highlight (For badges, progress).
     static let caramel = Color("BrandCaramel")
-    /// Screen background (#F7F1E8 light / near-black in dark mode).
+    // Screen background (#F7F1E8 light / near-black in dark mode).
     static let background = Color("AppBackground")
-    /// Cards and grouped rows.
+    // Cards and grouped rows.
     static let card = Color("CardBackground")
-    /// Borders and dividers.
+    // Borders and dividers.
     static let line = Color("LineColor")
-    /// Darker brown (pressed states).
+    // Darker brown (pressed states).
     static let brownDark = Color("BrandBrownDark")
 
     // Text
-    /// Main text.
+    // Main text.
     static let ink = Color("Ink")
-    /// Secondary text and icons.
+    // Secondary text and icons.
     static let ink2 = Color("Ink2")
-    /// Hints, placeholders and small labels.
+    // Hints, placeholders and small labels.
     static let ink3 = Color("Ink3")
 
     // Status colors
@@ -39,36 +39,36 @@ enum Theme {
     static let warning = Color("Warning")
     static let warningBackground = Color("WarningBackground")
 
-    /// Cover behind activity images (caramel to brown gradient).
+    // Cover behind activity images (caramel to brown gradient).
     static let coverGradient = LinearGradient(
         colors: [Color(red: 0.78, green: 0.56, blue: 0.38), Color(red: 0.55, green: 0.35, blue: 0.18)],
         startPoint: .topLeading,
         endPoint: .bottomTrailing
     )
 
-    /// Spacing sizes
+    // Spacing sizes
     static let spacingXS: CGFloat = 4
     static let spacingS: CGFloat = 8
     static let spacingM: CGFloat = 16
     static let spacingL: CGFloat = 24
 
-    /// Objects corner settings
+    // Objects corner settings
     static let cornerRadius: CGFloat = 16
-    /// Activity cards corner.
+    // Activity cards corner.
     static let largeCornerRadius: CGFloat = 20
     static let smallCornerRadius: CGFloat = 10
 
-    /// Minimum touch target required based on Apple human interface guidelines.
+    // Minimum touch target required based on Apple human interface guidelines.
     static let minTapSize: CGFloat = 44
 }
 
 extension View {
-    /// Standard screen background (supports light and dark mode).
+    // Standard screen background (supports light and dark mode).
     func huwaScreenBackground() -> some View {
         background(Theme.background.ignoresSafeArea())
     }
 
-    /// Rounded card container used by lists and detail screens.
+    // Rounded card container used by lists and detail screens.
     func huwaCard(padding: CGFloat = Theme.spacingM) -> some View {
         self
             .padding(padding)
