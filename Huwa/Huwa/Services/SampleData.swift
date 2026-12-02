@@ -1,10 +1,5 @@
 //
 //  SampleData.swift
-//  Huwa
-//
-//  Sample data. Previews use it, and the upload button on the login screen
-//  writes it to Firestore once. Each person keeps their own samples in a
-//  "SampleData+<feature>.swift" file with its own upload button.
 //
 
 import Foundation

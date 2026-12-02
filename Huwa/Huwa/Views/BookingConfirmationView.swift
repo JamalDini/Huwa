@@ -1,8 +1,5 @@
 //
 //  BookingConfirmationView.swift
-//  Huwa
-//
-//  Figma: Booking-Confirmed
 //
 
 import SwiftUI
@@ -10,7 +7,7 @@ import CoreImage.CIFilterBuiltins
 
 struct BookingConfirmationView: View {
     let booking: Booking
-    /// "Back to Discover". Hidden when nil.
+    
     var onDone: (() -> Void)?
     @Environment(AuthViewModel.self) private var auth
     @State var viewModel = BookingViewModel()
@@ -46,7 +43,6 @@ struct BookingConfirmationView: View {
         }
     }
 
-    // MARK: Parts of the screen
 
     var header: some View {
         VStack(spacing: Theme.spacingS) {
@@ -129,7 +125,7 @@ struct BookingConfirmationView: View {
         .huwaCard()
     }
 
-    /// Makes a QR code picture from the booking reference.
+    /// Makes a QR code.
     func qrCode(_ text: String) -> Image {
         let filter = CIFilter.qrCodeGenerator()
         filter.message = Data(text.utf8)

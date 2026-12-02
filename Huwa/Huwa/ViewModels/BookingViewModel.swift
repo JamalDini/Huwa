@@ -1,9 +1,7 @@
 //
 //  BookingViewModel.swift
-//  Huwa
-//
-//  Sessions, bookings, booking and cancelling, saved in Firestore.
-//
+//  
+
 
 import Foundation
 import Observation
@@ -56,12 +54,12 @@ class BookingViewModel {
         listeners = []
     }
 
-    /// Upcoming sessions only, soonest first.
+   
     var upcomingSessions: [ActivitySession] {
         sessions.filter { $0.date > Date() }.sorted { $0.date < $1.date }
     }
 
-    /// The days that have upcoming sessions (for the date cards).
+    
     var days: [Date] {
         let all = upcomingSessions.map { Calendar.current.startOfDay(for: $0.date) }
         return Array(Set(all)).sorted()
@@ -91,7 +89,7 @@ class BookingViewModel {
         myBookings.contains { $0.sessionId == session.id && $0.status != .cancelled }
     }
 
-    // MARK: Booking
+
 
     /// Saves the booking. If there are not enough seats it goes on the waitlist.
     func book(activity: Activity, session: ActivitySession, participants: Int, payment: PaymentMethod, user: AppUser) throws -> Booking {
@@ -120,13 +118,11 @@ class BookingViewModel {
         return "HUWA-" + String((0..<5).map { _ in characters.randomElement()! })
     }
 
-    /// Loads one activity (the confirmation screen shows its address).
     func activity(id: String) async -> Activity? {
         guard !isPreview else { return SampleData.activities.first { $0.id == id } }
         return try? await db.collection("activities").document(id).getDocument(as: Activity.self)
     }
 
-    // MARK: Cancelling (Task 2)
 
     /// Bookings can be cancelled up to 24 hours before.
     func canCancel(_ booking: Booking) -> Bool {
