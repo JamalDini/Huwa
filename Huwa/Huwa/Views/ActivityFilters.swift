@@ -18,7 +18,7 @@ struct ActivityFilters {
     var maxPrice = 50.0
     var onlyFree = false
     var difficulty: Difficulty?
-    var minRating = 0.0 
+    var minRating = 0.0
     var sort = SortOption.relevance
 
     func apply(to list: [Activity]) -> [Activity] {

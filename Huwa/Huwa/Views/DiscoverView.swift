@@ -7,6 +7,7 @@ import SwiftUI
 
 struct DiscoverView: View {
     @Environment(AuthViewModel.self) private var auth
+    @Environment(\.horizontalSizeClass) private var sizeClass      // .regular on iPad
     @State var viewModel = DiscoverViewModel()
     @State private var searchText = ""
     @State private var category: String?
@@ -20,7 +21,7 @@ struct DiscoverView: View {
         !searchText.isEmpty || category != nil
     }
 
-    // "Good morning" / "Good afternoon" / "Good evening"
+    /// "Good morning" / "Good afternoon" / "Good evening"
     var greeting: String {
         let hour = Calendar.current.component(.hour, from: Date())
         if hour < 12 { return "Good morning" }
@@ -33,7 +34,7 @@ struct DiscoverView: View {
             VStack(alignment: .leading, spacing: Theme.spacingM) {
                 header
 
-                SearchBar(text: $searchText)
+                SearchBar(text: $searchText)          // Task 2 adds the filter button
                     .onSubmit { viewModel.logSearch(searchText) }
                 CategoryChipBar(selection: $category)
 
@@ -44,12 +45,21 @@ struct DiscoverView: View {
                     if results.isEmpty {
                         ContentUnavailableView.search(text: searchText)
                     }
-                    ForEach(results) { activity in
-                        NavigationLink(value: activity) {
-                            ActivityRow(activity: activity)
-                                .huwaCard(padding: 12)
+                    // iPad: a grid of cards. iPhone: one row per activity.
+                    LazyVGrid(columns: sizeClass == .regular ? [GridItem(.adaptive(minimum: 200), spacing: Theme.spacingM)] : [GridItem(.flexible())], spacing: Theme.spacingM) {
+                        ForEach(results) { activity in
+                            NavigationLink(value: activity) {
+                                if sizeClass == .regular {
+                                    ActivityCard(activity: activity, isSaved: isSaved(activity)) {
+                                        toggleSave(activity)
+                                    }
+                                } else {
+                                    ActivityRow(activity: activity)
+                                        .huwaCard(padding: 12)
+                                }
+                            }
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
                     }
                 } else {
                     SectionHeader(title: "Recommended for you")
@@ -75,10 +85,13 @@ struct DiscoverView: View {
                 }
             }
             .padding()
+            .frame(maxWidth: 700)
+            .frame(maxWidth: .infinity)
         }
         .huwaScreenBackground()
         .toolbar(.hidden, for: .navigationBar)
-        .navigationDestination(for: Activity.self) { _ in 
+        .navigationDestination(for: Activity.self) { activity in
+            ContentUnavailableView("Coming soon", systemImage: "hammer")   // Task 3: ActivityDetailsView(activity: activity)
         }
         .onAppear {
             viewModel.startListening()
@@ -86,6 +99,7 @@ struct DiscoverView: View {
         .errorAlert($viewModel.errorMessage)
     }
 
+    // MARK: Parts of the screen
 
     var header: some View {
         VStack(alignment: .leading, spacing: Theme.spacingS) {
@@ -120,6 +134,7 @@ struct DiscoverView: View {
         }
     }
 
+    // MARK: Actions
 
     func isSaved(_ activity: Activity) -> Bool {
         auth.profile?.savedActivityIds.contains(activity.id) ?? false
@@ -140,3 +155,4 @@ struct DiscoverView: View {
     }
     .environment(AuthViewModel.preview(0))
 }
+
