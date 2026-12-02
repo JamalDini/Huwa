@@ -6,14 +6,13 @@
 import SwiftUI
 
 
-///
-///     ActivityCard(activity: activity, distanceText: "3.2 km", isSaved: saved) { saved.toggle() }
+//    ActivityCard(activity: activity, distanceText: "3.2 km", isSaved: saved) { saved.toggle() }
 struct ActivityCard: View {
     let activity: Activity
-    /// e.g. "3.2 km". Leave empty to hide the distance.
+    // e.g. "3.2 km". Leave empty to hide the distance.
     var distanceText: String?
     var isSaved = false
-    /// Leave empty to hide the heart button.
+    // Leave empty to hide the heart button.
     var onSave: (() -> Void)?
 
     var body: some View {
@@ -103,7 +102,7 @@ struct ActivityInfoLine: View {
     }
 }
 
-/// Compact list row for an activity (provider listings, search results).
+// Compact list row for an activity (provider listings, search results).
 struct ActivityRow: View {
     let activity: Activity
 
@@ -127,7 +126,7 @@ struct ActivityRow: View {
     }
 }
 
-private let previewActivity = Activity(title: "Beginner Pottery Workshop", summary: "", category: "Arts & Crafts", symbol: "paintpalette", difficulty: .beginner, providerId: UUID(), providerName: "Clay Studio Bahrain", price: 15, durationMinutes: 120, capacity: 8, minimumAge: 12, area: "Adliya", address: "", latitude: 26.21, longitude: 50.59, imageURL: nil, included: [], rating: 4.8, reviewCount: 126, status: .approved, adminNote: nil)
+private let previewActivity = Activity(title: "Beginner Pottery Workshop", summary: "", category: "Arts & Crafts", symbol: "paintpalette", difficulty: .beginner, providerId: "", providerName: "Clay Studio Bahrain", price: 15, durationMinutes: 120, capacity: 8, minimumAge: 12, area: "Adliya", address: "", latitude: 26.21, longitude: 50.59, imageURL: nil, included: [], rating: 4.8, reviewCount: 126, status: .approved, adminNote: nil)
 
 #Preview("ActivityCard") {
     @Previewable @State var saved = false
