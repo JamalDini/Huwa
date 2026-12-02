@@ -4,7 +4,6 @@
 
 import SwiftUI
 
-// Small sand square with a symbol (list rows, info tiles).
 struct CategoryIcon: View {
     let symbol: String
     var size: CGFloat = 56

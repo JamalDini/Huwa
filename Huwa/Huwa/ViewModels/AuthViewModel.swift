@@ -2,8 +2,7 @@
 //  AuthViewModel.swift
 //  Huwa
 //
-//  The only place that calls Firebase Authentication (same as the Class 1 lab),
-//  plus the signed-in user's Huwa profile from the "users" collection.
+//  Created by BP-36-201-08 on 02/12/2026.
 //
 
 import Foundation
@@ -31,7 +30,7 @@ class AuthViewModel {
         }
     }
 
-    /// Keeps `profile` up to date (points, role, suspended…). The profile has the same email.
+    // Keeps `profile` up to date (points, role, suspended…). The profile has the same email.
     private func listenToProfile(email: String?) {
         profileListener?.remove()
         profileListener = nil

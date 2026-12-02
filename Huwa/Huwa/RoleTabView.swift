@@ -15,7 +15,7 @@ struct RoleTabView: View {
         switch role {
         case .explorer:
             TabView {
-                Tab("Home", systemImage: "house") { PlaceholderScreen(title: "Home") }
+                Tab("Home", systemImage: "house") { NavigationStack {DiscoverView()} }
                 Tab("Events", systemImage: "calendar") { PlaceholderScreen(title: "Events") }
                 Tab("Map", systemImage: "map") { PlaceholderScreen(title: "Map") }
                 Tab("My Log", systemImage: "book") { PlaceholderScreen(title: "My Log") }
@@ -62,7 +62,7 @@ struct PlaceholderScreen: View {
     
 
 #Preview("Explorer") {
-    RoleTabView(role: .explorer).tint(Theme.brown)
+    RoleTabView(role: .explorer).tint(Theme.brown).environment(AuthViewModel.preview(0))
 }
 
 #Preview("Community Host") {

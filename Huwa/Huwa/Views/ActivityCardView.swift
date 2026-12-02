@@ -6,8 +6,7 @@
 import SwiftUI
 
 
-//
-//     ActivityCard(activity: activity, distanceText: "3.2 km", isSaved: saved) { saved.toggle() }
+//    ActivityCard(activity: activity, distanceText: "3.2 km", isSaved: saved) { saved.toggle() }
 struct ActivityCard: View {
     let activity: Activity
     // e.g. "3.2 km". Leave empty to hide the distance.

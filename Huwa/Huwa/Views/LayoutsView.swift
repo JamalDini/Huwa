@@ -1,12 +1,11 @@
 //
 //  LayoutsView.swift
-//  Huwa · Shared components
-//
+//  Huwa
+
 
 import SwiftUI
 
 // Tile with an icon, a small label and a value.
-//
 
 struct InfoTile: View {
     let systemImage: String
@@ -39,7 +38,7 @@ struct InfoTile: View {
 }
 
 // Bottom bar with the price and a main button
-//
+
 struct PriceBar: View {
     let price: Double
     var unit = "per person"
@@ -91,7 +90,6 @@ struct ProgressBar: View {
 }
 
 // Step bar for the multi-step signup form.
-//
 struct StepProgress: View {
     let step: Int
     let total: Int

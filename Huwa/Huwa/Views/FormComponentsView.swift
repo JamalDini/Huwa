@@ -4,7 +4,7 @@
 
 import SwiftUI
 
-// Labelled text field (Figma: Field). Secure fields get an eye button to show the password.
+
 struct HuwaTextField: View {
     let title: String
     @Binding var text: String
@@ -125,7 +125,6 @@ struct CategoryChipBar: View {
 }
 
 // Sand search field with a brown filter button
-//
 struct SearchBar: View {
     @Binding var text: String
     var prompt = "Search hobbies or places"
@@ -159,8 +158,7 @@ struct SearchBar: View {
     }
 }
 
-// Square checkbox with a label, e.g. "I agree to the Terms".
-//
+// Square checkbox with a label, ex "I agree to the Terms".
 struct Checkbox: View {
     @Binding var isOn: Bool
     let label: String

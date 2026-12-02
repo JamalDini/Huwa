@@ -6,14 +6,12 @@
 import Foundation
 
 extension Double {
-    // "Free" or "BHD 15.000" (Bahraini dinar uses 3 decimals places).
     var bhdText: String {
         self == 0 ? "Free" : "BHD " + formatted(.number.precision(.fractionLength(3)))
     }
 }
 
 extension Int {
-    // 90 = "1 h 30 min"
     var durationText: String {
         let hours = self / 60
         let minutes = self % 60
@@ -26,12 +24,10 @@ extension Int {
 }
 
 extension Date {
-    // "Sat 15 Nov, 1:00 PM"
     var shortDateTimeText: String {
         formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).hour().minute())
     }
 
-    // "Sat 15 Nov"
     var shortDateText: String {
         formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
     }
