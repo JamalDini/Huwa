@@ -4,7 +4,7 @@
 
 import Foundation
 
-/// One item in the user's Hobby Log.
+// One item in the user's Hobby Log.
 struct ExperienceEntry: Identifiable, Hashable {
     let id = UUID()
     var userId: UUID
@@ -14,9 +14,9 @@ struct ExperienceEntry: Identifiable, Hashable {
     var durationMinutes: Int
     var locationName: String
     var notes: String
-    /// 0 = not rated, 1 to 5 stars
+    // 0 = not rated, 1 to 5 stars
     var rating: Int
-    /// true = from a booking (full points), false = added by the user (half points)
+    // true = from a booking (full points), false = added by the user (half points)
     var isVerified: Bool
     var activityId: UUID?
     var isPublic: Bool
@@ -29,11 +29,11 @@ struct Badge: Identifiable, Hashable {
     var title: String
     var symbol: String
     var requirement: String
-    /// nil is acceptable since any category counts
+    // nil is acceptable since any category counts
     var category: String?
     var target: Int
     var rewardPoints: Int
-    /// A real reward, e.g. "10% off Horse Riding"
+    // A real reward, e.g. "10% off Horse Riding"
     var reward: String?
 
     static let allBadges = [
@@ -52,7 +52,7 @@ struct EarnedBadge: Identifiable, Hashable {
     var rewardCode: String?
 }
 
-/// Ranks from points.
+// Ranks from points.
 struct Rank: Identifiable, Hashable {
     let id = UUID()
     var title: String

@@ -4,12 +4,12 @@
 
 import Foundation
 
-struct Review: Identifiable, Hashable {
-    let id = UUID()
-    var activityId: UUID
-    var userId: UUID
+struct Review: Identifiable, Hashable, Codable {
+    var id: String = UUID().uuidString
+    var activityId: String
+    var userId: String
     var userName: String
-    /// 1 to 5 stars
+    // 1 to 5 stars
     var rating: Int
     var comment: String
     var photoURLs: [String]
@@ -18,3 +18,4 @@ struct Review: Identifiable, Hashable {
     var isHidden: Bool
     var date: Date
 }
+

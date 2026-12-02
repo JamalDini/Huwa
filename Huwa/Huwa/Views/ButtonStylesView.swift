@@ -5,15 +5,15 @@
 import SwiftUI
 
 enum HuwaButtonKind {
-    /// Main action on a screen (brown).
+    // Main action on a screen (brown).
     case primary
-    /// Second action next to a primary one (sand).
+    // Second action next to a primary one (sand).
     case secondary
-    /// Bordered, transparent background.
+    // Bordered, transparent background.
     case outline
-    /// Cancel / delete / leave (red).
+    // Cancel / delete / leave (red).
     case destructive
-    /// Text-only button in the brand colour.
+    // Text-only button in the brand colour.
     case plain
 }
 

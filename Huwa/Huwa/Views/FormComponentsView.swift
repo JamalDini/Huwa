@@ -4,16 +4,16 @@
 
 import SwiftUI
 
-/// Labelled text field (Figma: Field). Secure fields get an eye button to show the password.
+// Labelled text field (Figma: Field). Secure fields get an eye button to show the password.
 struct HuwaTextField: View {
     let title: String
     @Binding var text: String
     var prompt: String = ""
     var systemImage: String?
     var isSecure = false
-    /// Small grey hint under the field.
+    // Small grey hint under the field.
     var helperText: String?
-    /// Red message under the field. Replaces the helper text.
+    // Red message under the field. Replaces the helper text.
     var errorMessage: String?
 
     @State private var showPassword = false
@@ -70,8 +70,8 @@ struct HuwaTextField: View {
     }
 }
 
-/// Capsule used for categories and filters.
-/// Selected = brown with white text. Not selected = light with a border.
+// Capsule used for categories and filters.
+// Selected = brown with white text. Not selected = light with a border.
 struct ChipView: View {
     let title: String
     var systemImage: String?
@@ -101,7 +101,7 @@ struct ChipView: View {
     }
 }
 
-/// Horizontal row of category chips. Selected will take the category name, no choice = the first chip "For you".
+// Horizontal row of category chips. Selected will take the category name, no choice = the first chip "For you".
 struct CategoryChipBar: View {
     @Binding var selection: String?
     var allTitle = "For you"
@@ -124,12 +124,12 @@ struct CategoryChipBar: View {
     }
 }
 
-/// Sand search field with a brown filter button
-///
+// Sand search field with a brown filter button
+//
 struct SearchBar: View {
     @Binding var text: String
     var prompt = "Search hobbies or places"
-    /// Leave empty to hide the filter button.
+    // Leave empty to hide the filter button.
     var onFilter: (() -> Void)?
 
     var body: some View {
@@ -159,8 +159,8 @@ struct SearchBar: View {
     }
 }
 
-/// Square checkbox with a label, e.g. "I agree to the Terms".
-///
+// Square checkbox with a label, e.g. "I agree to the Terms".
+//
 struct Checkbox: View {
     @Binding var isOn: Bool
     let label: String

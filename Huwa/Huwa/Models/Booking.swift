@@ -4,24 +4,24 @@
 
 import Foundation
 
-struct Booking: Identifiable, Hashable {
-    let id = UUID()
-    var activityId: UUID
+struct Booking: Identifiable, Hashable, Codable {
+    var id: String = UUID().uuidString
+    var activityId: String
     var activityTitle: String
-    var sessionId: UUID
-    var providerId: UUID
-    var userId: UUID
+    var sessionId: String
+    var providerId: String
+    var userId: String
     var userName: String
     var date: Date
     var participants: Int
     var totalPrice: Double
     var paymentMethod: PaymentMethod
     var status: BookingStatus
-    /// Booking number shown to the user, e.g. "HUW-1042"
+    // Booking number shown to the user, e.g. "HUW-1042"
     var reference: String
 }
 
-enum BookingStatus: String, CaseIterable {
+enum BookingStatus: String, CaseIterable, Codable {
     case pending = "Pending"
     case confirmed = "Confirmed"
     case waitlisted = "Waitlisted"
@@ -29,7 +29,7 @@ enum BookingStatus: String, CaseIterable {
     case completed = "Completed"
 }
 
-enum PaymentMethod: String, CaseIterable {
+enum PaymentMethod: String, CaseIterable, Codable {
     case card = "Card"
     case benefitPay = "BenefitPay"
     case applePay = "Apple Pay"
