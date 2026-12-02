@@ -55,7 +55,7 @@ class DiscoverViewModel {
         Analytics.logEvent(AnalyticsEventSearch, parameters: [AnalyticsParameterSearchTerm: text])
     }
 
-    /// Adds or removes the activity from the user's saved list.
+    // Adds or removes the activity from the user's saved list.
     func toggleSave(_ activity: Activity, auth: AuthViewModel) throws {
         guard var user = auth.profile else { return }
         if let index = user.savedActivityIds.firstIndex(of: activity.id) {

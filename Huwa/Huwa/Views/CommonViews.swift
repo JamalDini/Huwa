@@ -4,7 +4,7 @@
 
 import SwiftUI
 
-/// Initials in a circle (profile pictures before Cloudinary upload).
+// Initials in a circle (profile pictures before Cloudinary upload).
 struct AvatarView: View {
     let initials: String
     var size: CGFloat = 44
@@ -19,7 +19,7 @@ struct AvatarView: View {
     }
 }
 
-/// Small coloured capsule.
+// Small coloured capsule.
 struct StatusBadge: View {
     let text: String
     var color: Color = Theme.brown
@@ -35,7 +35,7 @@ struct StatusBadge: View {
     }
 }
 
-/// Section header used in scrolling screens.
+// Section header used in scrolling screens.
 struct SectionHeader: View {
     let title: String
     var actionTitle: String?

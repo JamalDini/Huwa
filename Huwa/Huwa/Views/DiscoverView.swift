@@ -7,7 +7,7 @@ import SwiftUI
 
 struct DiscoverView: View {
     @Environment(AuthViewModel.self) private var auth
-    @Environment(\.horizontalSizeClass) private var sizeClass      // .regular on iPad
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @State var viewModel = DiscoverViewModel()
     @State private var searchText = ""
     @State private var category: String?
@@ -91,15 +91,12 @@ struct DiscoverView: View {
         .huwaScreenBackground()
         .toolbar(.hidden, for: .navigationBar)
         .navigationDestination(for: Activity.self) { activity in
-            ContentUnavailableView("Coming soon", systemImage: "hammer")   // Task 3: ActivityDetailsView(activity: activity)
         }
         .onAppear {
             viewModel.startListening()
         }
         .errorAlert($viewModel.errorMessage)
     }
-
-    // MARK: Parts of the screen
 
     var header: some View {
         VStack(alignment: .leading, spacing: Theme.spacingS) {
@@ -114,7 +111,6 @@ struct DiscoverView: View {
                 }
                 Spacer()
                 NavigationLink {
-                    ContentUnavailableView("Coming soon", systemImage: "hammer")   // Mohammed: NotificationsView()
                 } label: {
                     Image(systemName: "bell")
                         .font(.body.weight(.semibold))
@@ -134,7 +130,6 @@ struct DiscoverView: View {
         }
     }
 
-    // MARK: Actions
 
     func isSaved(_ activity: Activity) -> Bool {
         auth.profile?.savedActivityIds.contains(activity.id) ?? false

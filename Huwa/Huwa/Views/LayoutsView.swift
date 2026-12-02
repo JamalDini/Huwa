@@ -1,12 +1,11 @@
 //
 //  LayoutsView.swift
-//  Huwa · Shared components
-//
+//  Huwa
+
 
 import SwiftUI
 
-/// Tile with an icon, a small label and a value.
-///
+// Tile with an icon, a small label and a value.
 
 struct InfoTile: View {
     let systemImage: String
@@ -38,8 +37,8 @@ struct InfoTile: View {
     }
 }
 
-/// Bottom bar with the price and a main button
-///
+// Bottom bar with the price and a main button
+
 struct PriceBar: View {
     let price: Double
     var unit = "per person"
@@ -69,7 +68,7 @@ struct PriceBar: View {
     }
 }
 
-/// Thin rounded progress bar (for: challenges, badge progress). The value of the bar goes from 0 to 1.
+// Thin rounded progress bar (for: challenges, badge progress). The value of the bar goes from 0 to 1.
 struct ProgressBar: View {
     let value: Double
     var height: CGFloat = 6
@@ -90,8 +89,7 @@ struct ProgressBar: View {
     }
 }
 
-/// Step bar for the multi-step signup form.
-///
+// Step bar for the multi-step signup form.
 struct StepProgress: View {
     let step: Int
     let total: Int

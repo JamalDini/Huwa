@@ -33,7 +33,7 @@ struct RatingLabel: View {
     }
 }
 
-/// Five stars. Pass a binding to make it tappable (writing a review, rating a log entry).
+// Five stars. Pass a binding to make it tappable (writing a review, rating a log entry).
 struct StarRating: View {
     @Binding var rating: Int
     var size: CGFloat = 28
