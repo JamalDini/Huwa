@@ -13,7 +13,7 @@ struct Activity: Identifiable, Hashable, Codable {
     var difficulty: Difficulty
     var providerId: String
     var providerName: String
-    /// Price per person in BHD. 0 means free.
+    // Price per person in BHD. 0 means free.
     var price: Double
     var durationMinutes: Int
     var capacity: Int
@@ -30,7 +30,7 @@ struct Activity: Identifiable, Hashable, Codable {
     var adminNote: String?
 }
 
-/// One time slot for an activity.
+// One time slot for an activity.
 struct ActivitySession: Identifiable, Hashable, Codable {
     var id: String = UUID().uuidString
     var activityId: String
@@ -45,7 +45,7 @@ enum Difficulty: String, CaseIterable, Codable {
     case advanced = "Advanced"
 }
 
-/// Used by activities, events and role applications.
+// Used by activities, events and role applications.
 enum ApprovalStatus: String, CaseIterable, Codable {
     case pending = "Pending"
     case approved = "Approved"

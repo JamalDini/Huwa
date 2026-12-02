@@ -2,10 +2,6 @@
 //  SampleData.swift
 //  Huwa
 //
-//  Sample data. Previews use it, and the upload button on the login screen
-//  writes it to Firestore once. Each person keeps their own samples in a
-//  "SampleData+<feature>.swift" file with its own upload button.
-//
 
 import Foundation
 import FirebaseFirestore
@@ -38,7 +34,7 @@ enum SampleData {
     static let yogaSoon = ActivitySession(id: "sample-yogaSoon", activityId: yoga.id, date: Date().addingTimeInterval(1 * day), capacity: 20, bookedCount: 9)
     static let sessions = [potterySoon, potteryFull, potteryPast, kayakPast, kayakSoon, cookingSoon, photoSoon, yogaSoon]
 
-    /// Writes users, activities and sessions to Firestore.
+    // Writes users, activities and sessions to Firestore.
     static func upload() throws {
         let db = Firestore.firestore()
         for item in users { try db.collection("users").document(item.id).setData(from: item) }

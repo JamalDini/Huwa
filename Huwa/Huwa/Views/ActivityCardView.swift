@@ -6,14 +6,13 @@
 import SwiftUI
 
 
-///
-///     ActivityCard(activity: activity, distanceText: "3.2 km", isSaved: saved) { saved.toggle() }
+//    ActivityCard(activity: activity, distanceText: "3.2 km", isSaved: saved) { saved.toggle() }
 struct ActivityCard: View {
     let activity: Activity
-    /// e.g. "3.2 km". Leave empty to hide the distance.
+    // e.g. "3.2 km". Leave empty to hide the distance.
     var distanceText: String?
     var isSaved = false
-    /// Leave empty to hide the heart button.
+    // Leave empty to hide the heart button.
     var onSave: (() -> Void)?
 
     var body: some View {
@@ -103,7 +102,7 @@ struct ActivityInfoLine: View {
     }
 }
 
-/// Compact list row for an activity (provider listings, search results).
+// Compact list row for an activity (provider listings, search results).
 struct ActivityRow: View {
     let activity: Activity
 

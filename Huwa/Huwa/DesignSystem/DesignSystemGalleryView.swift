@@ -120,7 +120,7 @@ struct DesignSystemGalleryView: View {
         }
     }
 
-    /// One example activity, only to show the card designs.
+    // One example activity, only to show the card designs.
     private let example = Activity(title: "Beginner Pottery Workshop", summary: "", category: "Arts & Crafts", symbol: "paintpalette", difficulty: .beginner, providerId: "", providerName: "Clay Studio Bahrain", price: 15, durationMinutes: 120, capacity: 8, minimumAge: 12, area: "Adliya", address: "", latitude: 26.21, longitude: 50.59, imageURL: nil, included: [], rating: 4.8, reviewCount: 126, status: .approved, adminNote: nil)
 
     private var progress: some View {
@@ -175,3 +175,4 @@ struct DesignSystemGalleryView: View {
 #Preview {
     DesignSystemGalleryView()
 }
+
