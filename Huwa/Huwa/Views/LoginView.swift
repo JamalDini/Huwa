@@ -74,19 +74,6 @@ struct LoginView: View {
                     .font(.subheadline)
                     .frame(maxWidth: .infinity)
 
-                    #if DEBUG
-                    // Developers only: put the sample data in Firestore once
-                    Button("Upload sample data") {
-                        do {
-                            try SampleData.upload()
-                            presentAlert("Done", "Sample data uploaded to Firestore.")
-                        } catch {
-                            presentAlert("Upload Failed", error.localizedDescription)
-                        }
-                    }
-                    .font(.footnote)
-                    .frame(maxWidth: .infinity)
-                    #endif
                 }
                 .padding()
                 .frame(maxWidth: 500)

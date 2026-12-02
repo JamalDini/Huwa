@@ -21,12 +21,14 @@ struct RoleTabView: View {
                 Tab("My Log", systemImage: "book") { PlaceholderScreen(title: "My Log") }
                 Tab("Profile", systemImage: "person") { PlaceholderScreen(title: "Profile") }
             }
+            .tabViewStyle(.sidebarAdaptable)
         case .host:
             TabView {
                 Tab("Home", systemImage: "house") { PlaceholderScreen(title: "Home") }
                 Tab("Create", systemImage: "plus.circle") { PlaceholderScreen(title: "Create") }
                 Tab("Attendees", systemImage: "person.2") { PlaceholderScreen(title: "Attendees") }
             }
+            .tabViewStyle(.sidebarAdaptable)
         case .provider:
             TabView {
                 Tab("Dashboard", systemImage: "square.grid.2x2") { PlaceholderScreen(title: "Dashboard") }
@@ -34,6 +36,7 @@ struct RoleTabView: View {
                 Tab("Bookings", systemImage: "ticket") { PlaceholderScreen(title: "Bookings") }
                 Tab("Reviews", systemImage: "star") { PlaceholderScreen(title: "Reviews") }
             }
+            .tabViewStyle(.sidebarAdaptable)
         case .admin:
             TabView {
                 Tab("Overview", systemImage: "square.grid.2x2") { PlaceholderScreen(title: "Overview") }
@@ -41,6 +44,7 @@ struct RoleTabView: View {
                 Tab("Reports", systemImage: "flag") { PlaceholderScreen(title: "Reports") }
                 Tab("Users", systemImage: "person.2") { PlaceholderScreen(title: "Users") }
             }
+            .tabViewStyle(.sidebarAdaptable)
         }
     }
 }
@@ -62,17 +66,18 @@ struct PlaceholderScreen: View {
     
 
 #Preview("Explorer") {
-    RoleTabView(role: .explorer).tint(Theme.brown)
+    RoleTabView(role: .explorer).tint(Theme.brown).environment(AuthViewModel.preview(0))
 }
 
+
 #Preview("Community Host") {
-    RoleTabView(role: .host).tint(Theme.brown)
+    RoleTabView(role: .host).tint(Theme.brown).environment(AuthViewModel.preview(2))
 }
 
 #Preview("Activity Provider") {
-    RoleTabView(role: .provider).tint(Theme.brown)
+    RoleTabView(role: .provider).tint(Theme.brown).environment(AuthViewModel.preview(3))
 }
 
 #Preview("Admin") {
-    RoleTabView(role: .admin).tint(Theme.brown)
+    RoleTabView(role: .admin).tint(Theme.brown).environment(AuthViewModel.preview(4))
 }
