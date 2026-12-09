@@ -314,7 +314,7 @@ struct BookingView: View {
             }
             .font(.subheadline.bold())
             .foregroundStyle(Theme.caramel)
-        }
+        } 
         .padding()
         .background(Theme.brownDark, in: .rect(cornerRadius: Theme.cornerRadius))
     }
@@ -325,6 +325,11 @@ struct BookingView: View {
             errorMessage = "Choose a time first."
             return
         }
+        if viewModel.hasBooked(session) {
+            errorMessage = viewModel.waitlistBooking(for: session) != nil ? "You're already on the waitlist for this time." : "You already booked this session."
+            return
+        }
+
         if !isFull && activity.price > 0 {
             showPayment = true
             return

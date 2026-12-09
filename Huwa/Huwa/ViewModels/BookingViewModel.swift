@@ -85,8 +85,14 @@ class BookingViewModel {
         return activity.price == 0 ? 0 : price + Self.bookingFee
     }
 
+    func waitlistBooking(for session: ActivitySession) -> Booking? {
+        myBookings.first { $0.sessionId == session.id && $0.status == .waitlisted }
+    }
+    
     func hasBooked(_ session: ActivitySession) -> Bool {
-        myBookings.contains { $0.sessionId == session.id && $0.status != .cancelled }
+        let booked = myBookings.contains { $0.sessionId == session.id && $0.status != .cancelled && $0.status != .waitlisted }
+        let stillWaiting = waitlistBooking(for: session) != nil && spotsLeft(session) == 0
+        return booked || stillWaiting
     }
 
 
@@ -97,8 +103,13 @@ class BookingViewModel {
         let spotsLeft = current.capacity - current.bookedCount
         let isFull = participants > spotsLeft
 
-        let booking = Booking(activityId: activity.id, activityTitle: activity.title, sessionId: session.id, providerId: activity.providerId, userId: user.id, userName: user.firstName + " " + user.lastName, date: session.date, participants: participants, totalPrice: total(activity: activity, participants: participants), paymentMethod: activity.price == 0 ? .free : payment, status: isFull ? .waitlisted : .confirmed, reference: makeReference())
-
+        var booking = Booking(activityId: activity.id, activityTitle: activity.title, sessionId: session.id, providerId: activity.providerId, userId: user.id, userName: user.firstName + " " + user.lastName, date: session.date, participants: participants, totalPrice: total(activity: activity, participants: participants), paymentMethod: activity.price == 0 ? .free : payment, status: isFull ? .waitlisted : .confirmed, reference: makeReference())
+       
+        if !isFull, let old = waitlistBooking(for: session) {
+            booking.id = old.id
+            booking.reference = old.reference
+       }
+        
         guard !isPreview else { return booking }
         try db.collection("bookings").document(booking.id).setData(from: booking)
         if !isFull {
@@ -140,6 +151,16 @@ class BookingViewModel {
             var session = try await db.collection("sessions").document(booking.sessionId).getDocument(as: ActivitySession.self)
             session.bookedCount = max(0, session.bookedCount - booking.participants)
             try db.collection("sessions").document(session.id).setData(from: session)
+            
+            // A spot opened: tell the people on the waitlist who fit (first come, first served)
+            let waiting = try await db.collection("bookings")
+                .whereField("sessionId", isEqualTo: booking.sessionId)
+                .whereField("status", isEqualTo: BookingStatus.waitlisted.rawValue)
+                .getDocuments()
+            let list = waiting.documents.compactMap { try? $0.data(as: Booking.self) }
+            for next in list where next.participants <= spotsLeft(session) {
+                NotificationService.send(to: next.userId, kind: .booking, title: "A spot opened", message: next.activityTitle + ", " + next.date.shortDateTimeText + ". Book it now before someone else does.")
+            }
         }
         Analytics.logEvent("cancel_booking", parameters: ["title": booking.activityTitle])
         NotificationService.send(to: booking.userId, kind: .booking, title: "Booking cancelled", message: booking.activityTitle)
