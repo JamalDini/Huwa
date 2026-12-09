@@ -310,7 +310,7 @@ struct BookingView: View {
                 .foregroundStyle(.white)
             Spacer()
             NavigationLink("View") {
-                ContentUnavailableView("Coming soon", systemImage: "hammer")   // Task 2: MyBookingsView()
+                MyBookingsView()
             }
             .font(.subheadline.bold())
             .foregroundStyle(Theme.caramel)

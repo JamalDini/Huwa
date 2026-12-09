@@ -21,7 +21,7 @@ struct BookingConfirmationView: View {
                 checkInCard
 
                 NavigationLink {
-                    ContentUnavailableView("Coming soon", systemImage: "hammer")   // Task 2: MyBookingsView()
+                    MyBookingsView()
                 } label: {
                     Text("View my bookings")
                 }
