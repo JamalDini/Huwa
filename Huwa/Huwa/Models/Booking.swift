@@ -1,11 +1,7 @@
-//
-//  Booking.swift
-//
-
 import Foundation
 
 struct Booking: Identifiable, Hashable, Codable {
-    var id = UUID().uuidString
+    var id: String = UUID().uuidString
     var activityId: String
     var activityTitle: String
     var sessionId: String

@@ -1,6 +1,3 @@
-//
-//  SampleData+Booking.swift
-//
 
 import Foundation
 import FirebaseFirestore
@@ -11,7 +8,7 @@ extension SampleData {
     static let jamalPottery = Booking(id: "sample-jamalPottery", activityId: pottery.id, activityTitle: pottery.title, sessionId: potteryPast.id, providerId: abdulaziz.id, userId: jamal.id, userName: "Jamal Almahhari", date: potteryPast.date, participants: 2, totalPrice: 30, paymentMethod: .applePay, status: .completed, reference: "HUW-0950")
     static let bookings = [abbasPottery, abbasKayak, jamalPottery]
 
-    
+    /// Writes these samples to Firestore (called from the upload button on my main screen).
     static func uploadBookings() throws {
         let db = Firestore.firestore()
         for item in bookings { try db.collection("bookings").document(item.id).setData(from: item) }
