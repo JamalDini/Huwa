@@ -21,7 +21,6 @@ class SocialViewModel {
     @ObservationIgnored private var listeners: [ListenerRegistration] = []
     private var db: Firestore { Firestore.firestore() }
 
-    // MARK: Feed (Task 2)
 
     func startListening() {
         guard !isPreview, listeners.isEmpty else { return }
@@ -89,7 +88,6 @@ class SocialViewModel {
         publicExperiences = (snapshot?.documents ?? []).compactMap { try? $0.data(as: ExperienceEntry.self) }
     }
 
-    // MARK: Sharing (Task 1)
 
     /// Posts the experience to the feed and makes it public.
     func post(_ entry: ExperienceEntry, text: String, me: AppUser) throws {
