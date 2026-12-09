@@ -35,15 +35,15 @@ struct ProfileView: View {
                     if user.role == .explorer {
                         sectionLabel("Activity")
                         VStack(spacing: 0) {
-                            row("ticket", "My bookings") { ContentUnavailableView("Coming soon", systemImage: "hammer") }   // Abbas: MyBookingsView()
+                            row("ticket", "My bookings") { MyBookingsView() }
                             Divider()
-                            row("person.2", "Friends feed") { ContentUnavailableView("Coming soon", systemImage: "hammer") }   // Mohammed: FeedView()
+                            row("person.2", "Friends feed") { FeedView() }
                             Divider()
-                            row("bell", "Notifications") { ContentUnavailableView("Coming soon", systemImage: "hammer") }   // Mohammed: NotificationsView()
+                            row("bell", "Notifications") { NotificationsView() }
                             Divider()
-                            row("rosette", "Achievements & rank") { ContentUnavailableView("Coming soon", systemImage: "hammer") }   // Abbas: AchievementsView()
+                            row("rosette", "Achievements & rank") { ContentUnavailableView("Coming soon", systemImage: "hammer") }   //  AchievementsView()
                             Divider()
-                            row("heart", "Saved activities") { ContentUnavailableView("Coming soon", systemImage: "hammer") }   // Jamal: SavedActivitiesView()
+                            row("heart", "Saved activities") { SavedActivitiesView() }
                         }
                         .huwaCard(padding: 0)
                     }
@@ -53,7 +53,7 @@ struct ProfileView: View {
                         row("lock", "Privacy & sharing") { EditProfileView() }
                         if user.role == .explorer {
                             Divider()
-                            row("creditcard", "Payment methods", subtitle: "Your saved cards") { ContentUnavailableView("Coming soon", systemImage: "hammer") }   // Abbas: MyCardsView()
+                            row("creditcard", "Payment methods", subtitle: "Your saved cards") { MyCardsView() }  
                             Divider()
                             row("person.badge.plus", "Become a host or provider", subtitle: "Apply to list activities or host events") { RoleRequestView() }
                         }
