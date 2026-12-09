@@ -1,6 +1,3 @@
-//
-//  NotificationService.swift
-//
 
 import Foundation
 import FirebaseFirestore
@@ -11,7 +8,6 @@ enum NotificationService {
         try? Firestore.firestore().collection("notifications").document(item.id).setData(from: item)
     }
 
-    /// Used when something needs the admin's approval.
     static func notifyAdmins(title: String, message: String) async {
         let snapshot = try? await Firestore.firestore().collection("users")
             .whereField("role", isEqualTo: UserRole.admin.rawValue)

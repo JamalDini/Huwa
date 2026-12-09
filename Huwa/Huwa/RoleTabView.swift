@@ -19,7 +19,7 @@ struct RoleTabView: View {
                 Tab("Events", systemImage: "calendar") { PlaceholderScreen(title: "Events") }
                 Tab("Map", systemImage: "map") { PlaceholderScreen(title: "Map") }
                 Tab("My Log", systemImage: "book") { PlaceholderScreen(title: "My Log") }
-                Tab("Profile", systemImage: "person") { PlaceholderScreen(title: "Profile") }
+                Tab("Profile", systemImage: "person") { NavigationStack{ProfileView()}}
             }
             .tabViewStyle(.sidebarAdaptable)
         case .host:
