@@ -5,7 +5,7 @@
 import Foundation
 
 struct AppUser: Identifiable, Hashable, Codable {
-    var id: String = UUID().uuidString
+    var id = UUID().uuidString
     var firstName: String
     var lastName: String
     var email: String
@@ -20,7 +20,7 @@ struct AppUser: Identifiable, Hashable, Codable {
     var followingIds: [String]
     var savedActivityIds: [String]
     var searchRadiusKm: Double
-    // Shown instead of the name for providers and hosts, e.g. "Sand Studio Bahrain"
+    /// Shown instead of the name for providers and hosts, e.g. "Sand Studio Bahrain"
     var businessName: String?
 }
 

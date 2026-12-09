@@ -31,8 +31,5 @@ enum BookingStatus: String, CaseIterable, Codable {
 
 enum PaymentMethod: String, CaseIterable, Codable {
     case card = "Card"
-    case benefitPay = "BenefitPay"
-    case applePay = "Apple Pay"
-    case payAtVenue = "Pay at venue"
-    case free = "Free"
+    case free = "Free"          
 }

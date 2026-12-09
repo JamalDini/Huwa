@@ -1,7 +1,3 @@
-//
-//  Moderation.swift
-//  Huwa
-//
 
 import Foundation
 
@@ -16,7 +12,6 @@ struct Report: Identifiable, Hashable, Codable {
     var status: ReportStatus
 }
 
-// An Explorer asking to become a host or provider.
 struct RoleApplication: Identifiable, Hashable, Codable {
     var id: String = UUID().uuidString
     var userId: String
@@ -42,7 +37,6 @@ enum ReportStatus: String, CaseIterable, Codable {
     case dismissed = "Dismissed"
 }
 
-// One admin decision, kept for accountability.
 struct AdminAction: Identifiable, Hashable, Codable {
     var id: String = UUID().uuidString
     var adminName: String

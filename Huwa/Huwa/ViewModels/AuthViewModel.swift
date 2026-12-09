@@ -1,8 +1,5 @@
 //
 //  AuthViewModel.swift
-//  Huwa
-//
-//  Created by BP-36-201-08 on 02/12/2026.
 //
 
 import Foundation
@@ -30,7 +27,7 @@ class AuthViewModel {
         }
     }
 
-    // Keeps `profile` up to date (points, role, suspended…). The profile has the same email.
+    /// Keeps `profile` up to date (points, role, suspended…). The profile has the same email.
     private func listenToProfile(email: String?) {
         profileListener?.remove()
         profileListener = nil
@@ -52,7 +49,7 @@ class AuthViewModel {
         UserDefaults.standard.set(result.user.uid, forKey: UserDefaultsKeys.userID)
     }
 
-    // Creates the Firebase account and returns its user ID.
+    /// Creates the Firebase account and returns its user ID.
     func signUp(email: String, password: String) async throws -> String {
         let result = try await Auth.auth().createUser(withEmail: email, password: password)
         UserDefaults.standard.set(result.user.uid, forKey: UserDefaultsKeys.userID)
@@ -64,14 +61,14 @@ class AuthViewModel {
         UserDefaults.standard.removeObject(forKey: UserDefaultsKeys.userID)
     }
 
-    // Saves the signed-in user's profile (points, saved activities, following…).
+    /// Saves the signed-in user's profile (points, saved activities, following…).
     func saveProfile(_ profile: AppUser) throws {
         self.profile = profile
         guard !isPreview else { return }
         try Firestore.firestore().collection("users").document(profile.id).setData(from: profile)
     }
 
-    // For #Preview: 0 Sara, 1 Ali, 2 Fatima (host), 3 Khalid (provider), 4 Noor (admin).
+    /// For #Preview: 0 Sara, 1 Ali, 2 Fatima (host), 3 Khalid (provider), 4 Noor (admin).
     static func preview(_ index: Int = 0) -> AuthViewModel {
         let auth = AuthViewModel()
         auth.isPreview = true

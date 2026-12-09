@@ -1,6 +1,3 @@
-//
-//  Social.swift
-//
 
 import Foundation
 

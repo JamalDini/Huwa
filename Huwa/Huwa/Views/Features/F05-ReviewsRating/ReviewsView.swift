@@ -126,7 +126,7 @@ struct ReviewsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showWrite) {
             NavigationStack {
-                ContentUnavailableView("Coming soon", systemImage: "hammer")   // Task 2: WriteReviewView(activity: activity, viewModel: viewModel)
+                WriteReviewView(activity: activity, viewModel: viewModel)
             }
         }
         .sheet(item: $reviewToReport) { _ in
