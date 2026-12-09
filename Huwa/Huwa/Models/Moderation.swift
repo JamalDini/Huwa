@@ -1,25 +1,19 @@
-//
-//  Moderation.swift
-//  Huwa
-//
 
 import Foundation
 
-struct Report: Identifiable, Hashable {
-    let id = UUID()
+struct Report: Identifiable, Hashable, Codable {
+    var id: String = UUID().uuidString
     var targetType: ReportTarget
-    var targetId: UUID
+    var targetId: String
     var targetTitle: String
     var reason: String
     var details: String
-    var reporterId: UUID
+    var reporterId: String
     var status: ReportStatus
 }
-
-/// An Explorer asking to become a host or provider.
-struct RoleApplication: Identifiable, Hashable {
-    let id = UUID()
-    var userId: UUID
+struct RoleApplication: Identifiable, Hashable, Codable {
+    var id: String = UUID().uuidString
+    var userId: String
     var userName: String
     var requestedRole: UserRole
     var displayName: String
@@ -28,7 +22,7 @@ struct RoleApplication: Identifiable, Hashable {
     var adminNote: String?
 }
 
-enum ReportTarget: String, CaseIterable {
+enum ReportTarget: String, CaseIterable, Codable {
     case review = "Review"
     case activity = "Activity"
     case event = "Event"
@@ -36,8 +30,14 @@ enum ReportTarget: String, CaseIterable {
     case post = "Post"
 }
 
-enum ReportStatus: String, CaseIterable {
+enum ReportStatus: String, CaseIterable, Codable {
     case open = "Open"
     case resolved = "Resolved"
     case dismissed = "Dismissed"
+}
+struct AdminAction: Identifiable, Hashable, Codable {
+    var id: String = UUID().uuidString
+    var adminName: String
+    var text: String
+    var date: Date
 }

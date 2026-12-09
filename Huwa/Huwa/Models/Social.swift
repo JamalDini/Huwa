@@ -1,25 +1,22 @@
-//
-//  Social.swift
-//
 
 import Foundation
 
-struct Post: Identifiable, Hashable {
-    let id = UUID()
-    var authorId: UUID
+struct Post: Identifiable, Hashable, Codable {
+    var id: String = UUID().uuidString
+    var authorId: String
     var authorName: String
-    var experienceId: UUID?
+    var experienceId: String?
     var text: String
     var category: String?
     var imageURL: String?
-    var likedBy: [UUID]
+    var likedBy: [String]
     var commentCount: Int
     var date: Date
 }
 
-struct AppNotification: Identifiable, Hashable {
-    let id = UUID()
-    var userId: UUID
+struct AppNotification: Identifiable, Hashable, Codable {
+    var id: String = UUID().uuidString
+    var userId: String
     var kind: NotificationKind
     var title: String
     var message: String
@@ -27,7 +24,7 @@ struct AppNotification: Identifiable, Hashable {
     var date: Date
 }
 
-enum NotificationKind: String, CaseIterable {
+enum NotificationKind: String, CaseIterable, Codable {
     case booking = "Booking"
     case reminder = "Reminder"
     case badge = "Badge"

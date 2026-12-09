@@ -21,9 +21,11 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 struct HuwaApp: App {
     // register app delegate for Firebase setup
       @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
+    @State private var auth = AuthViewModel()   // One shared instance
     var body: some Scene {
         WindowGroup {
-            DesignSystemGalleryView()
+            RootView()
+                .environment(auth)              // Available to every child view
                 .tint(Theme.brown)
         }
     }

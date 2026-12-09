@@ -1,7 +1,6 @@
 //
 //  ActivityCardView.swift
 //
-//
 
 import SwiftUI
 
