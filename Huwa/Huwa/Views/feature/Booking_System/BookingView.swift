@@ -12,12 +12,11 @@ struct BookingView: View {
     @State private var selectedDay: Date?
     @State private var selectedSession: ActivitySession?
     @State private var participants = 1
-    @State private var payment = PaymentMethod.card
+    @State private var showPayment = false
     @State private var confirmedBooking: Booking?
     @State private var waitlistedBooking: Booking?
     @State private var errorMessage: String?
 
-    let paymentOptions: [PaymentMethod] = [.card, .benefitPay, .payAtVenue]
 
     var isFull: Bool {
         guard let session = selectedSession else { return false }
@@ -54,11 +53,6 @@ struct BookingView: View {
                 participantsCard
                 summaryCard
 
-                if activity.price > 0 {
-                    title("Payment")
-                    paymentPicker
-                }
-
                 Label("Free cancellation until 24 h before the session.", systemImage: "checkmark.shield")
                     .font(.footnote)
                     .foregroundStyle(Theme.ink2)
@@ -75,12 +69,18 @@ struct BookingView: View {
         .navigationTitle("Book activity")
         .navigationBarTitleDisplayMode(.inline)
         .errorAlert($errorMessage)
+        .sheet(isPresented: $showPayment){
+            PaymentView(amount: viewModel.total(activity: activity, participants: participants)){
+                placeBooking()
+            }
+        }
         .onAppear {
             viewModel.listenToSessions(activityId: activity.id)
             if let id = auth.profile?.id {
                 viewModel.listenToMyBookings(userId: id)
             }
             selectedDay = viewModel.days.first
+            try? SampleData.uploadBookings()
         }
         .onDisappear {
             viewModel.stopListening()
@@ -267,17 +267,6 @@ struct BookingView: View {
         .huwaCard()
     }
 
-    var paymentPicker: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: Theme.spacingS) {
-                ForEach(paymentOptions, id: \.self) { method in
-                    ChipView(title: method.rawValue, isSelected: payment == method) {
-                        payment = method
-                    }
-                }
-            }
-        }
-    }
 
     var bottomBar: some View {
         HStack {
@@ -321,11 +310,11 @@ struct BookingView: View {
                 .foregroundStyle(.white)
             Spacer()
             NavigationLink("View") {
-                ContentUnavailableView("Coming soon", systemImage: "hammer")   // Task 2: MyBookingsView()
+                MyBookingsView()
             }
             .font(.subheadline.bold())
             .foregroundStyle(Theme.caramel)
-        }
+        } 
         .padding()
         .background(Theme.brownDark, in: .rect(cornerRadius: Theme.cornerRadius))
     }
@@ -337,12 +326,21 @@ struct BookingView: View {
             return
         }
         if viewModel.hasBooked(session) {
-            errorMessage = "You already booked this session."
+            errorMessage = viewModel.waitlistBooking(for: session) != nil ? "You're already on the waitlist for this time." : "You already booked this session."
             return
         }
-        guard let user = auth.profile else { return }
+
+        if !isFull && activity.price > 0 {
+            showPayment = true
+            return
+        }
+        placeBooking()
+    }
+
+    func placeBooking() {
+        guard let session = selectedSession, let user = auth.profile else { return }
         do {
-            let booking = try viewModel.book(activity: activity, session: session, participants: participants, payment: payment, user: user)
+            let booking = try viewModel.book(activity: activity, session: session, participants: participants, payment: .card, user: user)
             if booking.status == .waitlisted {
                 waitlistedBooking = booking      // Figma: the banner shows on this screen
             } else {

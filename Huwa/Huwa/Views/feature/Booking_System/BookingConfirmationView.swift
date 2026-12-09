@@ -21,7 +21,7 @@ struct BookingConfirmationView: View {
                 checkInCard
 
                 NavigationLink {
-                    ContentUnavailableView("Coming soon", systemImage: "hammer")   // Task 2: MyBookingsView()
+                    MyBookingsView()
                 } label: {
                     Text("View my bookings")
                 }
@@ -85,7 +85,7 @@ struct BookingConfirmationView: View {
                 row("mappin.and.ellipse", "Location", activity.address + ", " + activity.area)
             }
             row("person.2", "Participants", "\(booking.participants) " + (booking.participants == 1 ? "person" : "people"))
-            row("ticket", booking.paymentMethod == .payAtVenue ? "To pay" : "Paid", booking.totalPrice.bhdText + " · " + booking.paymentMethod.rawValue)
+            row("ticket", "Paid", booking.totalPrice.bhdText + " · " + booking.paymentMethod.rawValue)
         }
         .huwaCard()
     }
