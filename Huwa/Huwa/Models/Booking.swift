@@ -5,7 +5,7 @@
 import Foundation
 
 struct Booking: Identifiable, Hashable, Codable {
-    var id = UUID().uuidString
+    var id: String = UUID().uuidString
     var activityId: String
     var activityTitle: String
     var sessionId: String
@@ -17,7 +17,7 @@ struct Booking: Identifiable, Hashable, Codable {
     var totalPrice: Double
     var paymentMethod: PaymentMethod
     var status: BookingStatus
-    /// Booking number shown to the user, e.g. "HUW-1042"
+    // Booking number shown to the user, e.g. "HUW-1042"
     var reference: String
 }
 

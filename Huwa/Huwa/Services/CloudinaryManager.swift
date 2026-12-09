@@ -1,3 +1,10 @@
+//
+//  CloudinaryManager.swift
+//  Huwa
+//
+//  Uploads images to Cloudinary (same as the Class 2 lab).
+//  Settings > Upload > Add upload preset: name huwa_preset, Signing mode Unsigned.
+//
 
 import UIKit
 
@@ -16,7 +23,6 @@ class CloudinaryManager {
     private init() {}
 
     func uploadImage(_ image: UIImage) async throws -> String {
-        // Step 1: Convert UIImage to JPEG data
         guard let imageData = image.jpegData(compressionQuality: 0.8) else {
             throw CloudinaryError.invalidImage
         }
@@ -38,6 +44,7 @@ class CloudinaryManager {
         body.append(Data("\r\n--\(boundary)--\r\n".utf8))
 
         let (data, response) = try await URLSession.shared.upload(for: request, from: body)
+
 
         guard let http = response as? HTTPURLResponse,
               (200...299).contains(http.statusCode),
