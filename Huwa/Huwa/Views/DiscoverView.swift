@@ -12,6 +12,7 @@ struct DiscoverView: View {
     @State private var searchText = ""
     @State private var category: String?
     @State private var filters = ActivityFilters()
+    @State private var showFilters = false
 
     var results: [Activity] {
         viewModel.results(searchText: searchText, category: category, interests: auth.profile?.interests ?? [], filters: filters)
@@ -21,7 +22,6 @@ struct DiscoverView: View {
         !searchText.isEmpty || category != nil
     }
 
-    /// "Good morning" / "Good afternoon" / "Good evening"
     var greeting: String {
         let hour = Calendar.current.component(.hour, from: Date())
         if hour < 12 { return "Good morning" }
@@ -34,7 +34,7 @@ struct DiscoverView: View {
             VStack(alignment: .leading, spacing: Theme.spacingM) {
                 header
 
-                SearchBar(text: $searchText)          // Task 2 adds the filter button
+                SearchBar(text: $searchText) { showFilters = true }
                     .onSubmit { viewModel.logSearch(searchText) }
                 CategoryChipBar(selection: $category)
 
@@ -91,6 +91,10 @@ struct DiscoverView: View {
         .huwaScreenBackground()
         .toolbar(.hidden, for: .navigationBar)
         .navigationDestination(for: Activity.self) { activity in
+            ContentUnavailableView("Coming soon", systemImage: "hammer")
+        }
+        .sheet(isPresented: $showFilters) {
+            FiltersSheet(filters: $filters, resultCount: results.count)
         }
         .onAppear {
             viewModel.startListening()
@@ -111,6 +115,7 @@ struct DiscoverView: View {
                 }
                 Spacer()
                 NavigationLink {
+                    ContentUnavailableView("Coming soon", systemImage: "hammer")
                 } label: {
                     Image(systemName: "bell")
                         .font(.body.weight(.semibold))
@@ -130,6 +135,7 @@ struct DiscoverView: View {
         }
     }
 
+    // MARK: Actions
 
     func isSaved(_ activity: Activity) -> Bool {
         auth.profile?.savedActivityIds.contains(activity.id) ?? false
