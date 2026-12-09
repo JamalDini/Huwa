@@ -11,6 +11,7 @@ struct Report: Identifiable, Hashable, Codable {
     var reporterId: String
     var status: ReportStatus
 }
+
 struct RoleApplication: Identifiable, Hashable, Codable {
     var id: String = UUID().uuidString
     var userId: String
@@ -35,6 +36,7 @@ enum ReportStatus: String, CaseIterable, Codable {
     case resolved = "Resolved"
     case dismissed = "Dismissed"
 }
+
 struct AdminAction: Identifiable, Hashable, Codable {
     var id: String = UUID().uuidString
     var adminName: String

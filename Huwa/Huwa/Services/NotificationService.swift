@@ -1,3 +1,9 @@
+//
+//  NotificationService.swift
+//  Huwa
+//
+//  Saves in-app notifications to the "notifications" collection. Everyone can use it.
+//
 
 import Foundation
 import FirebaseFirestore

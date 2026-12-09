@@ -115,7 +115,7 @@ struct DiscoverView: View {
                 }
                 Spacer()
                 NavigationLink {
-                    ContentUnavailableView("Coming soon", systemImage: "hammer")
+                    NotificationsView()
                 } label: {
                     Image(systemName: "bell")
                         .font(.body.weight(.semibold))

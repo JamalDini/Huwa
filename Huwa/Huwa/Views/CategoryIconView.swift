@@ -4,7 +4,6 @@
 
 import SwiftUI
 
-// Small sand square with a symbol (list rows, info tiles).
 struct CategoryIcon: View {
     let symbol: String
     var size: CGFloat = 56
@@ -20,7 +19,6 @@ struct CategoryIcon: View {
 }
 
 
-/// Shows default image when an activity has no photo yet.
 struct CoverView: View {
     let symbol: String
     var height: CGFloat = 150
