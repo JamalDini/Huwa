@@ -45,18 +45,6 @@ struct HobbyLogView: View {
                     .accessibilityLabel("Add experience")
                 }
 
-                #if DEBUG
-                Button("Upload samples", systemImage: "icloud.and.arrow.up") {
-                    do {
-                        try SampleData.uploadBookings()
-                        try SampleData.uploadExperiences()
-                    } catch {
-                        viewModel.errorMessage = error.localizedDescription
-                    }
-                }
-                .font(.footnote)
-                #endif
-
                 rankCard
 
                 HStack(spacing: Theme.spacingS) {
@@ -125,7 +113,7 @@ struct HobbyLogView: View {
         let rank = viewModel.rank(for: points)
         let next = viewModel.nextRank(after: rank)
         return NavigationLink {
-            ContentUnavailableView("Coming soon", systemImage: "hammer")   //  AchievementsView(viewModel: viewModel)
+            AchievementsView(viewModel: viewModel)   
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: "crown.fill")
