@@ -45,7 +45,7 @@ struct DiscoverView: View {
                     if results.isEmpty {
                         ContentUnavailableView.search(text: searchText)
                     }
-                    // iPad: a grid of cards. iPhone: one row per activity.
+
                     LazyVGrid(columns: sizeClass == .regular ? [GridItem(.adaptive(minimum: 200), spacing: Theme.spacingM)] : [GridItem(.flexible())], spacing: Theme.spacingM) {
                         ForEach(results) { activity in
                             NavigationLink(value: activity) {
@@ -91,7 +91,7 @@ struct DiscoverView: View {
         .huwaScreenBackground()
         .toolbar(.hidden, for: .navigationBar)
         .navigationDestination(for: Activity.self) { activity in
-            ContentUnavailableView("Coming soon", systemImage: "hammer")
+            ActivityDetailsView(activity: activity)
         }
         .sheet(isPresented: $showFilters) {
             FiltersSheet(filters: $filters, resultCount: results.count)
@@ -115,7 +115,7 @@ struct DiscoverView: View {
                 }
                 Spacer()
                 NavigationLink {
-                    NotificationsView()
+                    ContentUnavailableView("Connect page to this", systemImage: "home")
                 } label: {
                     Image(systemName: "bell")
                         .font(.body.weight(.semibold))
@@ -134,8 +134,6 @@ struct DiscoverView: View {
                 .foregroundStyle(Theme.ink)
         }
     }
-
-    // MARK: Actions
 
     func isSaved(_ activity: Activity) -> Bool {
         auth.profile?.savedActivityIds.contains(activity.id) ?? false
@@ -156,4 +154,3 @@ struct DiscoverView: View {
     }
     .environment(AuthViewModel.preview(0))
 }
-

@@ -28,7 +28,7 @@ struct SavedActivitiesView: View {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 320), alignment: .top)], spacing: Theme.spacingM) {
                     ForEach(saved) { activity in
                         NavigationLink {
-                            ContentUnavailableView("Coming soon", systemImage: "hammer")
+                            ActivityDetailsView(activity: activity)
                         } label: {
                             HStack(spacing: 12) {
                                 RemoteImage(urlString: activity.imageURL, symbol: activity.symbol, height: 72)
