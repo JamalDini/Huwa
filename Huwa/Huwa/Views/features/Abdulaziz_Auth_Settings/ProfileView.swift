@@ -41,7 +41,7 @@ struct ProfileView: View {
                             Divider()
                             row("bell", "Notifications") { NotificationsView() }
                             Divider()
-                            row("rosette", "Achievements & rank") { ContentUnavailableView("Coming soon", systemImage: "hammer") }   //  AchievementsView()
+                            row("rosette", "Achievements & rank") {AchievementsView() }   
                             Divider()
                             row("heart", "Saved activities") { SavedActivitiesView() }
                         }
