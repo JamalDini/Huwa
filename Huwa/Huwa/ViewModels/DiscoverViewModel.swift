@@ -12,6 +12,7 @@ import FirebaseAnalytics
 @Observable
 class DiscoverViewModel {
     var activities: [Activity] = []      // approved activities only
+    var triedCategories: Set<String> = []   // categories the user already has in their Hobby Log
     var errorMessage: String?
 
     @ObservationIgnored var isPreview = false
@@ -31,8 +32,19 @@ class DiscoverViewModel {
             }
     }
 
-    // Search text, category, then the filters. With no search or category,
-    // activities that match the user's interests come first ("For you").
+    func loadTriedCategories(userId: String) async {
+        guard !isPreview else { return }
+        do {
+            let snapshot = try await Firestore.firestore().collection("experiences")
+                .whereField("userId", isEqualTo: userId)
+                .getDocuments()
+            let entries = snapshot.documents.compactMap { try? $0.data(as: ExperienceEntry.self) }
+            triedCategories = Set(entries.map { $0.category })
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
     func results(searchText: String, category: String?, interests: [String], filters: ActivityFilters) -> [Activity] {
         var list = activities
         if !searchText.isEmpty {
@@ -55,7 +67,6 @@ class DiscoverViewModel {
         Analytics.logEvent(AnalyticsEventSearch, parameters: [AnalyticsParameterSearchTerm: text])
     }
 
-    // Adds or removes the activity from the user's saved list.
     func toggleSave(_ activity: Activity, auth: AuthViewModel) throws {
         guard var user = auth.profile else { return }
         if let index = user.savedActivityIds.firstIndex(of: activity.id) {
@@ -76,4 +87,3 @@ class DiscoverViewModel {
         return viewModel
     }
 }
-

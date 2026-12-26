@@ -17,7 +17,7 @@ struct RoleTabView: View {
             TabView {
                 Tab("Home", systemImage: "house") { NavigationStack {DiscoverView()} }
                 Tab("Events", systemImage: "calendar") { PlaceholderScreen(title: "Events") }
-                Tab("Map", systemImage: "map") { PlaceholderScreen(title: "Map") }
+                Tab("Map", systemImage: "map") { NavigationStack{ActivityMapView()} }
                 Tab("My Log", systemImage: "book") { PlaceholderScreen(title: "My Log") }
                 Tab("Profile", systemImage: "person") { NavigationStack{ProfileView()}}
             }
