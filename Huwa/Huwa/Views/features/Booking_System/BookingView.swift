@@ -79,8 +79,6 @@ struct BookingView: View {
             if let id = auth.profile?.id {
                 viewModel.listenToMyBookings(userId: id)
             }
-            selectedDay = viewModel.days.first
-            try? SampleData.uploadBookings()
         }
         .onDisappear {
             viewModel.stopListening()

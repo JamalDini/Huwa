@@ -1,9 +1,7 @@
 //
 //  CloudinaryManager.swift
-//  Huwa
 //
-//  Uploads images to Cloudinary (same as the Class 2 lab).
-//  Settings > Upload > Add upload preset: name huwa_preset, Signing mode Unsigned.
+//  Uploads images to Cloudinary.
 //
 
 import UIKit
@@ -17,7 +15,7 @@ class CloudinaryManager {
     static let shared = CloudinaryManager()   // Singleton
 
     // Replace with your Cloudinary credentials
-    let cloudName = "YOUR_CLOUD_NAME"
+    let cloudName = "e8b6yewl"
     let uploadPreset = "huwa_preset"
 
     private init() {}

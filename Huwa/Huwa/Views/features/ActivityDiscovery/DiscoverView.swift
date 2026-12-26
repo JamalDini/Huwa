@@ -185,7 +185,13 @@ struct DiscoverView: View {
                 }
                 .accessibilityLabel("Notifications")
                 if let user = auth.profile {
-                    AvatarView(initials: String(user.firstName.prefix(1) + user.lastName.prefix(1)))
+                    if let photoURL = user.photoURL {
+                        RemoteImage(urlString: photoURL, symbol: "person", height: 44)
+                            .frame(width: 44, height: 44)
+                            .clipShape(.circle)
+                    } else {
+                        AvatarView(initials: String(user.firstName.prefix(1) + user.lastName.prefix(1)))
+                    }
                 }
             }
             Label((auth.profile?.homeArea ?? "Bahrain") + " · within \(Int(auth.profile?.searchRadiusKm ?? 10)) km", systemImage: "mappin.and.ellipse")
