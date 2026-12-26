@@ -1,9 +1,5 @@
 //
 //  RoleTabView.swift
-//  Huwa
-//
-//  Tab bars for each role (TabBar/Explorer, Host, Provider, Admin).
-//  Each tab shows.
 //
 
 import SwiftUI
@@ -24,8 +20,8 @@ struct RoleTabView: View {
             .tabViewStyle(.sidebarAdaptable)
         case .host:
             TabView {
-                Tab("Home", systemImage: "house") { PlaceholderScreen(title: "Home") }
-                Tab("Create", systemImage: "plus.circle") { PlaceholderScreen(title: "Create") }
+                Tab("Home", systemImage: "house") { NavigationStack { HostHomeView() } }
+                Tab("Create", systemImage: "plus.circle") { NavigationStack { CreateEventView() } }
                 Tab("Attendees", systemImage: "person.2") { PlaceholderScreen(title: "Attendees") }
             }
             .tabViewStyle(.sidebarAdaptable)
