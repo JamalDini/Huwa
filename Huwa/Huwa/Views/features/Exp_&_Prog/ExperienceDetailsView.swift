@@ -44,12 +44,14 @@ struct ExperienceDetailsView: View {
                 }
                 .huwaCard()
 
-                Label("+\(entry.points) pts", systemImage: "sparkles")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Theme.caramel)
-                    .padding()
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Theme.warningBackground, in: .rect(cornerRadius: Theme.cornerRadius))
+                if entry.points > 0 {                       
+                    Label("+\(entry.points) pts", systemImage: "sparkles")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Theme.caramel)
+                        .padding()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Theme.warningBackground, in: .rect(cornerRadius: Theme.cornerRadius))
+                }
 
                 SectionHeader(title: "My notes")
                 TextField("Notes", text: $notes, axis: .vertical)
@@ -89,7 +91,7 @@ struct ExperienceDetailsView: View {
             .background(Theme.card)
         }
         .sheet(isPresented: $showShare) {
-            ShareExperienceView(entry: entry)   
+            ShareExperienceView(entry: entry)
         }
         .confirmationDialog("Delete this experience? You will lose its \(entry.points) points.", isPresented: $showDelete, titleVisibility: .visible) {
             Button("Delete", role: .destructive) {
