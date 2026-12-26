@@ -1,0 +1,162 @@
+//
+//  EventDetailsView.swift
+//
+
+import SwiftUI
+
+struct EventDetailsView: View {
+    let event: CommunityEvent
+    var viewModel: EventsViewModel
+    @Environment(AuthViewModel.self) private var auth
+    @State private var errorMessage: String?
+    @State private var showLeave = false
+
+    var current: CommunityEvent {
+        viewModel.events.first { $0.id == event.id } ?? event
+    }
+
+    var isGoing: Bool {
+        guard let id = auth.profile?.id else { return false }
+        return current.attendeeIds.contains(id)
+    }
+
+    var spotsLeft: Int {
+        max(0, current.capacity - current.attendeeIds.count)
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Theme.spacingM) {
+                RemoteImage(urlString: current.imageURL, symbol: current.symbol, height: 220)
+                    .clipShape(.rect(cornerRadius: Theme.cornerRadius))
+
+                HStack {
+                    StatusBadge(text: "Community event", color: Theme.ink, background: Theme.sand)
+                    StatusBadge(text: current.category, color: Theme.ink, background: Theme.sand)
+                }
+                Text(current.title)
+                    .font(.largeTitle.bold())
+                    .foregroundStyle(Theme.ink)
+
+                HStack(spacing: 12) {
+                    AvatarView(initials: String(current.hostName.prefix(2)).uppercased())
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(current.hostName)
+                            .font(.headline)
+                        Text("Community Host")
+                            .font(.footnote)
+                            .foregroundStyle(Theme.ink2)
+                    }
+                }
+                .huwaCard(padding: 12)
+
+                VStack(alignment: .leading, spacing: Theme.spacingM) {
+                    row("calendar", "When", current.date.formatted(date: .complete, time: .shortened))
+                    row("mappin.and.ellipse", "Where", current.locationName)
+                    row("tag", "Price", current.ticketPrice == 0 ? "Free · RSVP required" : current.ticketPrice.bhdText)
+                }
+                .huwaCard()
+
+                HStack {
+                    Text("\(current.attendeeIds.count) going")
+                        .font(.headline)
+                    Spacer()
+                    StatusBadge(text: spotsLeft == 0 ? "Full" : "\(spotsLeft) spots left", color: spotsLeft == 0 ? Theme.error : Theme.warning)
+                }
+
+                if isGoing {
+                    Label("You're going! We'll send you updates from the host.", systemImage: "checkmark.circle.fill")
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.success)
+                        .padding()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Theme.successBackground, in: .rect(cornerRadius: Theme.cornerRadius))
+                }
+
+                SectionHeader(title: "About")
+                Text(current.details)
+                    .foregroundStyle(Theme.ink2)
+
+                if !current.whatToBring.isEmpty {
+                    SectionHeader(title: "What to bring")
+                    ForEach(current.whatToBring, id: \.self) { item in
+                        Label(item, systemImage: "checkmark.circle")
+                            .foregroundStyle(Theme.ink)
+                    }
+                }
+
+                if let update = current.hostUpdate {
+                    SectionHeader(title: "Updates from the host")
+                    Label(update, systemImage: "megaphone")
+                        .huwaCard()
+                }
+            }
+            .padding()
+            .frame(maxWidth: 700)
+            .frame(maxWidth: .infinity)
+        }
+        .huwaScreenBackground()
+        .navigationBarTitleDisplayMode(.inline)
+        .safeAreaInset(edge: .bottom) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(current.ticketPrice == 0 ? "Free" : current.ticketPrice.bhdText)
+                        .font(.title3.bold())
+                    Text("\(spotsLeft) spots left")
+                        .font(.caption)
+                        .foregroundStyle(Theme.ink2)
+                }
+                Spacer()
+                Button(isGoing ? "Leave event" : "Join event") {
+                    if isGoing {
+                        showLeave = true
+                    } else {
+                        toggleJoin()
+                    }
+                }
+                .buttonStyle(.huwa(isGoing ? .outline : .primary))
+                .frame(width: 200)
+                .disabled(!isGoing && spotsLeft == 0)
+            }
+            .padding()
+            .background(Theme.card)
+        }
+        .errorAlert($errorMessage)
+        .confirmationDialog("Leave this event?", isPresented: $showLeave, titleVisibility: .visible) {
+            Button("Leave event", role: .destructive) { toggleJoin() }
+        }
+    }
+
+    func row(_ icon: String, _ title: String, _ value: String) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon)
+                .foregroundStyle(Theme.brown)
+                .frame(width: 36, height: 36)
+                .background(Theme.sand, in: .rect(cornerRadius: Theme.smallCornerRadius))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.caption)
+                    .foregroundStyle(Theme.ink2)
+                Text(value)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.ink)
+            }
+        }
+    }
+
+    func toggleJoin() {
+        guard let id = auth.profile?.id else { return }
+        do {
+            try viewModel.toggleJoin(current, userId: id)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+}
+
+#Preview {
+    NavigationStack {
+        EventDetailsView(event: SampleData.cleanUp, viewModel: .preview)
+    }
+    .environment(AuthViewModel.preview(0))
+}

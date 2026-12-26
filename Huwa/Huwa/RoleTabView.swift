@@ -22,7 +22,7 @@ struct RoleTabView: View {
             TabView {
                 Tab("Home", systemImage: "house") { NavigationStack { HostHomeView() } }
                 Tab("Create", systemImage: "plus.circle") { NavigationStack { CreateEventView() } }
-                Tab("Attendees", systemImage: "person.2") { PlaceholderScreen(title: "Attendees") }
+                Tab("Attendees", systemImage: "person.2") { NavigationStack { AttendeesView() } } 
             }
             .tabViewStyle(.sidebarAdaptable)
         case .provider:
