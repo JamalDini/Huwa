@@ -4,11 +4,13 @@
 //
 
 import SwiftUI
+import CoreLocation
 
 struct DiscoverView: View {
     @Environment(AuthViewModel.self) private var auth
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State var viewModel = DiscoverViewModel()
+    @State private var locationManager = LocationManager()
     @State private var searchText = ""
     @State private var category: String?
     @State private var filters = ActivityFilters()
@@ -25,8 +27,23 @@ struct DiscoverView: View {
     var greeting: String {
         let hour = Calendar.current.component(.hour, from: Date())
         if hour < 12 { return "Good morning" }
-        if hour < 17 { return "Good afternoon" }
+        if hour < 17 { return "Good afterno/Users/wsm/Documents/Huwa/Huwa/Huwa/Serviceson" }
         return "Good evening"
+    }
+
+    var origin: CLLocation {
+        if let location = locationManager.location {
+            return location
+        }
+        let area = BahrainArea.all.first { $0.name == auth.profile?.homeArea } ?? BahrainArea.all[0]
+        return CLLocation(latitude: area.latitude, longitude: area.longitude)
+    }
+
+    var nearby: [Activity] {
+        let radius = auth.profile?.searchRadiusKm ?? 10
+        return viewModel.activities
+            .filter { distanceKm(from: origin, to: $0) <= radius }
+            .sorted { distanceKm(from: origin, to: $0) < distanceKm(from: origin, to: $1) }
     }
 
     var body: some View {
@@ -82,6 +99,7 @@ struct DiscoverView: View {
                         }
                         .padding(.vertical, 4)
                     }
+                    nearYou
                 }
             }
             .padding()
@@ -98,6 +116,7 @@ struct DiscoverView: View {
         }
         .onAppear {
             viewModel.startListening()
+            locationManager.request()
         }
         .errorAlert($viewModel.errorMessage)
     }
@@ -115,7 +134,7 @@ struct DiscoverView: View {
                 }
                 Spacer()
                 NavigationLink {
-                    ContentUnavailableView("Connect page to this", systemImage: "home")
+                    ContentUnavailableView("Coming soon", systemImage: "hammer")
                 } label: {
                     Image(systemName: "bell")
                         .font(.body.weight(.semibold))
@@ -132,6 +151,25 @@ struct DiscoverView: View {
             Label((auth.profile?.homeArea ?? "Bahrain") + " · within \(Int(auth.profile?.searchRadiusKm ?? 10)) km", systemImage: "mappin.and.ellipse")
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(Theme.ink)
+        }
+    }
+
+    @ViewBuilder
+    var nearYou: some View {
+        if !nearby.isEmpty {
+            SectionHeader(title: "Near you")
+            ForEach(nearby.prefix(4)) { activity in
+                NavigationLink(value: activity) {
+                    HStack {
+                        ActivityRow(activity: activity)
+                        Text(String(format: "%.1f km", distanceKm(from: origin, to: activity)))
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Theme.brown)
+                    }
+                    .huwaCard(padding: 12)
+                }
+                .buttonStyle(.plain)
+            }
         }
     }
 
