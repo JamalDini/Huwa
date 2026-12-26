@@ -12,7 +12,7 @@ struct RoleTabView: View {
         case .explorer:
             TabView {
                 Tab("Home", systemImage: "house") { NavigationStack {DiscoverView()} }
-                Tab("Events", systemImage: "calendar") { PlaceholderScreen(title: "Events") }
+                Tab("Events", systemImage: "calendar") { NavigationStack { EventsView() } } 
                 Tab("Map", systemImage: "map") { PlaceholderScreen(title: "Map") }
                 Tab("My Log", systemImage: "book") { PlaceholderScreen(title: "My Log") }
                 Tab("Profile", systemImage: "person") { NavigationStack{ProfileView()}}

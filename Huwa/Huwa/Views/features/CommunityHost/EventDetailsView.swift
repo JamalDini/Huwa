@@ -10,6 +10,7 @@ struct EventDetailsView: View {
     @Environment(AuthViewModel.self) private var auth
     @State private var errorMessage: String?
     @State private var showLeave = false
+    @State private var showPayment = false
 
     var current: CommunityEvent {
         viewModel.events.first { $0.id == event.id } ?? event
@@ -64,13 +65,26 @@ struct EventDetailsView: View {
                     StatusBadge(text: spotsLeft == 0 ? "Full" : "\(spotsLeft) spots left", color: spotsLeft == 0 ? Theme.error : Theme.warning)
                 }
 
-                if isGoing {
-                    Label("You're going! We'll send you updates from the host.", systemImage: "checkmark.circle.fill")
-                        .font(.subheadline)
-                        .foregroundStyle(Theme.success)
-                        .padding()
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Theme.successBackground, in: .rect(cornerRadius: Theme.cornerRadius))
+                if isGoing, let id = auth.profile?.id {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Label("You're going! We'll send you updates from the host.", systemImage: "checkmark.circle.fill")
+                            .font(.subheadline)
+                            .foregroundStyle(Theme.success)
+                        Divider()
+                        Text(current.ticketPrice > 0 ? "Your ticket" : "Your entry code")
+                            .font(.caption)
+                            .foregroundStyle(Theme.ink2)
+                        Text(current.ticketCode(for: id))
+                            .font(.title3.monospaced().bold())
+                            .foregroundStyle(Theme.ink)
+                            .textSelection(.enabled)
+                        Text("Show this code to the host at the event.")
+                            .font(.caption)
+                            .foregroundStyle(Theme.ink2)
+                    }
+                    .padding()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Theme.successBackground, in: .rect(cornerRadius: Theme.cornerRadius))
                 }
 
                 SectionHeader(title: "About")
@@ -107,9 +121,11 @@ struct EventDetailsView: View {
                         .foregroundStyle(Theme.ink2)
                 }
                 Spacer()
-                Button(isGoing ? "Leave event" : "Join event") {
+                Button(isGoing ? "Leave event" : (current.ticketPrice > 0 ? "Buy ticket" : "Join event")) {
                     if isGoing {
                         showLeave = true
+                    } else if current.ticketPrice > 0 {
+                        showPayment = true
                     } else {
                         toggleJoin()
                     }
@@ -122,8 +138,17 @@ struct EventDetailsView: View {
             .background(Theme.card)
         }
         .errorAlert($errorMessage)
+        .sheet(isPresented: $showPayment) {
+            PaymentView(amount: current.ticketPrice) {
+                toggleJoin()
+            }
+        }
         .confirmationDialog("Leave this event?", isPresented: $showLeave, titleVisibility: .visible) {
             Button("Leave event", role: .destructive) { toggleJoin() }
+        } message: {
+            if current.ticketPrice > 0 {
+                Text("Your ticket will be refunded.")
+            }
         }
     }
 
@@ -151,6 +176,12 @@ struct EventDetailsView: View {
         } catch {
             errorMessage = error.localizedDescription
         }
+    }
+}
+
+extension CommunityEvent {
+    func ticketCode(for userId: String) -> String {
+        "EVT-" + String(id.prefix(4)).uppercased() + "-" + String(userId.suffix(4)).uppercased()
     }
 }
 
