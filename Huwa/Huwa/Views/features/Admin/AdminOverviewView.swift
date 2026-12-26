@@ -20,18 +20,6 @@ struct AdminOverviewView: View {
                     header(user)
                 }
 
-                #if DEBUG
-                // Developers only: put my sample data in Firestore once
-                Button("Upload samples", systemImage: "icloud.and.arrow.up") {
-                    do {
-                        try SampleData.uploadSocial()
-                    } catch {
-                        viewModel.errorMessage = error.localizedDescription
-                    }
-                }
-                .font(.footnote)
-                #endif
-
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 150))], spacing: 12) {
                     statTile("checkmark.square", "\(pendingCount)", "Pending approvals")
                     statTile("flag", "\(viewModel.openReports.count)", "Open reports")
@@ -47,9 +35,9 @@ struct AdminOverviewView: View {
                     Divider()
                     row("person.badge.plus", "Role applications", subtitle: "Host / provider requests", count: viewModel.pendingApplications.count) { ApprovalsView(viewModel: viewModel) }
                     Divider()
-                    row("flag", "Reported content", count: viewModel.openReports.count) { ContentUnavailableView("Coming soon", systemImage: "hammer") }   // Task 4: ReportsView(viewModel: viewModel)
+                    row("flag", "Reported content", count: viewModel.openReports.count) { ReportsView(viewModel: viewModel) }
                     Divider()
-                    row("person.2", "Manage users") { ContentUnavailableView("Coming soon", systemImage: "hammer") }   // Task 4: UsersAdminView(viewModel: viewModel)
+                    row("person.2", "Manage users") { UsersAdminView(viewModel: viewModel) }  
                 }
                 .huwaCard(padding: 0)
 
@@ -89,7 +77,7 @@ struct AdminOverviewView: View {
     func header(_ user: AppUser) -> some View {
         HStack(spacing: 12) {
             NavigationLink {
-                ContentUnavailableView("Coming soon", systemImage: "hammer")   // Abdulaziz: ProfileView()
+                ProfileView()
             } label: {
                 AvatarView(initials: String(user.firstName.prefix(1) + user.lastName.prefix(1)), size: 52)
             }
