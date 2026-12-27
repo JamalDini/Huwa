@@ -35,10 +35,10 @@ struct RoleTabView: View {
             .tabViewStyle(.sidebarAdaptable)
         case .admin:
             TabView {
-                Tab("Overview", systemImage: "square.grid.2x2") { PlaceholderScreen(title: "Overview") }
-                Tab("Approvals", systemImage: "checkmark.square") { PlaceholderScreen(title: "Approvals") }
-                Tab("Reports", systemImage: "flag") { PlaceholderScreen(title: "Reports") }
-                Tab("Users", systemImage: "person.2") { PlaceholderScreen(title: "Users") }
+                Tab("Overview", systemImage: "square.grid.2x2") { NavigationStack { AdminOverviewView() } }
+                Tab("Approvals", systemImage: "checkmark.square") { NavigationStack { ApprovalsView() } }
+                Tab("Reports", systemImage: "flag") { NavigationStack { ReportsView() } }
+                Tab("Users", systemImage: "person.2") { NavigationStack { UsersAdminView() } }
             }
             .tabViewStyle(.sidebarAdaptable)
         }

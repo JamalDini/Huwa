@@ -5,6 +5,7 @@
 import Foundation
 
 struct CommunityEvent: Identifiable, Hashable, Codable {
+
     var id = UUID().uuidString
     var title: String
     var details: String
@@ -17,7 +18,6 @@ struct CommunityEvent: Identifiable, Hashable, Codable {
     var latitude: Double
     var longitude: Double
     var capacity: Int
-    // 0 means free RSVP
     var ticketPrice: Double
     var attendeeIds: [String]
     var whatToBring: [String]
