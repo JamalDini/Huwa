@@ -5,10 +5,12 @@
 import SwiftUI
 
 struct EventsView: View {
+    @Environment(AuthViewModel.self) private var auth
     @State var viewModel = EventsViewModel()
     @State private var category: String?
     @State private var selectedDay: Date?
     @State private var onlyFree = false
+    @State private var onlyGoing = false
 
     var week: [Date] {
         (0..<7).map { Calendar.current.startOfDay(for: Date()).addingTimeInterval(Double($0) * 86_400) }
@@ -18,6 +20,7 @@ struct EventsView: View {
         viewModel.upcoming.filter { event in
             (category == nil || event.category == category) &&
             (!onlyFree || event.ticketPrice == 0) &&
+            (!onlyGoing || event.attendeeIds.contains(auth.profile?.id ?? "")) &&
             (selectedDay == nil || Calendar.current.isDate(event.date, inSameDayAs: selectedDay!))
         }
     }
@@ -39,10 +42,12 @@ struct EventsView: View {
 
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: Theme.spacingS) {
-                        ChipView(title: "All", isSelected: category == nil && !onlyFree) {
+                        ChipView(title: "All", isSelected: category == nil && !onlyFree && !onlyGoing) {
                             category = nil
                             onlyFree = false
+                            onlyGoing = false
                         }
+                        ChipView(title: "Going", systemImage: "ticket", isSelected: onlyGoing) { onlyGoing.toggle() }
                         ChipView(title: "Free", isSelected: onlyFree) { onlyFree.toggle() }
                         ForEach(Category.all) { item in
                             ChipView(title: item.name, systemImage: item.symbol, isSelected: category == item.name) {

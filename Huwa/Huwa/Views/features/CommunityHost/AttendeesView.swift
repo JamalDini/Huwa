@@ -67,6 +67,9 @@ struct AttendeesView: View {
                                         .foregroundStyle(Theme.ink2)
                                 }
                                 Spacer()
+                                Text(event.ticketCode(for: user.id))
+                                    .font(.caption.monospaced().weight(.semibold))
+                                    .foregroundStyle(Theme.brown)
                             }
                             .huwaCard(padding: 12)
                         }
@@ -106,7 +109,6 @@ struct AttendeesView: View {
         .frame(maxWidth: .infinity)
     }
 
-    /// Figma: Announcement
     func announcementSheet(_ event: CommunityEvent) -> some View {
         VStack(alignment: .leading, spacing: Theme.spacingM) {
             Text("Message all \(event.attendeeIds.count) attendees")
