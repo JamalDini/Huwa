@@ -1,27 +1,32 @@
 //
 //  BookingViewModel.swift
-//  
-
+//
 
 import Foundation
 import Observation
 import FirebaseFirestore
 import FirebaseAnalytics
 
+enum BookingError: LocalizedError {
+    case notEnoughSeats
+    var errorDescription: String? {
+        "Not enough seats left for this many people."
+    }
+}
+
 @Observable
 class BookingViewModel {
-    var sessions: [ActivitySession] = []     // sessions of one activity
-    var myBookings: [Booking] = []           // the signed-in user's bookings
+    var sessions: [ActivitySession] = []
+    var myBookings: [Booking] = []
     var errorMessage: String?
 
     static let maxParticipants = 4
-    static let bookingFee = 0.5               // BHD, added to paid bookings
+    static let bookingFee = 0.5
 
     @ObservationIgnored var isPreview = false
     @ObservationIgnored private var listeners: [ListenerRegistration] = []
     private var db: Firestore { Firestore.firestore() }
 
-    // MARK: Live updates
 
     func listenToSessions(activityId: String) {
         guard !isPreview else { return }
@@ -54,12 +59,12 @@ class BookingViewModel {
         listeners = []
     }
 
-   
+    // Upcoming sessions only, soonest first.
     var upcomingSessions: [ActivitySession] {
         sessions.filter { $0.date > Date() }.sorted { $0.date < $1.date }
     }
 
-    
+    /// The days that have upcoming sessions.
     var days: [Date] {
         let all = upcomingSessions.map { Calendar.current.startOfDay(for: $0.date) }
         return Array(Set(all)).sorted()
@@ -85,6 +90,7 @@ class BookingViewModel {
         return activity.price == 0 ? 0 : price + Self.bookingFee
     }
 
+    /// My waitlist booking for this session, if I have one.
     func waitlistBooking(for session: ActivitySession) -> Booking? {
         myBookings.first { $0.sessionId == session.id && $0.status == .waitlisted }
     }
@@ -104,12 +110,12 @@ class BookingViewModel {
         let isFull = participants > spotsLeft
 
         var booking = Booking(activityId: activity.id, activityTitle: activity.title, sessionId: session.id, providerId: activity.providerId, userId: user.id, userName: user.firstName + " " + user.lastName, date: session.date, participants: participants, totalPrice: total(activity: activity, participants: participants), paymentMethod: activity.price == 0 ? .free : payment, status: isFull ? .waitlisted : .confirmed, reference: makeReference())
-       
+
         if !isFull, let old = waitlistBooking(for: session) {
             booking.id = old.id
             booking.reference = old.reference
-       }
-        
+        }
+
         guard !isPreview else { return booking }
         try db.collection("bookings").document(booking.id).setData(from: booking)
         if !isFull {
@@ -129,6 +135,7 @@ class BookingViewModel {
         return "HUWA-" + String((0..<5).map { _ in characters.randomElement()! })
     }
 
+    /// Loads one activity.
     func activity(id: String) async -> Activity? {
         guard !isPreview else { return SampleData.activities.first { $0.id == id } }
         return try? await db.collection("activities").document(id).getDocument(as: Activity.self)
@@ -151,8 +158,7 @@ class BookingViewModel {
             var session = try await db.collection("sessions").document(booking.sessionId).getDocument(as: ActivitySession.self)
             session.bookedCount = max(0, session.bookedCount - booking.participants)
             try db.collection("sessions").document(session.id).setData(from: session)
-            
-            // A spot opened: tell the people on the waitlist who fit (first come, first served)
+
             let waiting = try await db.collection("bookings")
                 .whereField("sessionId", isEqualTo: booking.sessionId)
                 .whereField("status", isEqualTo: BookingStatus.waitlisted.rawValue)
@@ -164,6 +170,30 @@ class BookingViewModel {
         }
         Analytics.logEvent("cancel_booking", parameters: ["title": booking.activityTitle])
         NotificationService.send(to: booking.userId, kind: .booking, title: "Booking cancelled", message: booking.activityTitle)
+    }
+
+
+    func session(id: String) async -> ActivitySession? {
+        guard !isPreview else { return sessions.first { $0.id == id } }
+        return try? await db.collection("sessions").document(id).getDocument(as: ActivitySession.self)
+    }
+
+    func addSeats(to booking: Booking, extra: Int, price: Double) async throws {
+        guard !isPreview else { return }
+        var session = try await db.collection("sessions").document(booking.sessionId).getDocument(as: ActivitySession.self)
+        guard extra <= spotsLeft(session), booking.participants + extra <= Self.maxParticipants else {
+            throw BookingError.notEnoughSeats
+        }
+        var changed = booking
+        changed.participants += extra
+        changed.totalPrice += price * Double(extra)
+        try db.collection("bookings").document(changed.id).setData(from: changed)
+
+        session.bookedCount += extra
+        try db.collection("sessions").document(session.id).setData(from: session)
+
+        Analytics.logEvent("add_seats", parameters: ["title": booking.activityTitle, "extra": extra])
+        NotificationService.send(to: booking.providerId, kind: .booking, title: "More people booked", message: booking.userName + " added \(extra) to " + booking.activityTitle)
     }
 
     static var preview: BookingViewModel {

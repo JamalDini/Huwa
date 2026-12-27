@@ -9,6 +9,7 @@ struct MyBookingsView: View {
     @State var viewModel = BookingViewModel()
     @State private var showPast = false
     @State private var bookingToCancel: Booking?
+    @State private var bookingToAddSeats: Booking?
 
     var shownBookings: [Booking] {
         viewModel.myBookings
@@ -16,7 +17,6 @@ struct MyBookingsView: View {
             .sorted { showPast ? $0.date > $1.date : $0.date < $1.date }
     }
 
-    
     var nextBooking: Booking? {
         viewModel.myBookings
             .filter { $0.date >= Date() && $0.status == .confirmed }
@@ -86,11 +86,14 @@ struct MyBookingsView: View {
                 Text(booking.activityTitle + " · " + booking.date.shortDateTimeText + ". Your seats go back to other people.")
             }
         }
+        .sheet(item: $bookingToAddSeats) { booking in
+            AddSeatsView(booking: booking, viewModel: viewModel)
+        }
     }
 
     func bookingCard(_ booking: Booking) -> some View {
         VStack(alignment: .leading, spacing: Theme.spacingS) {
-            StatusBadge(text: booking.status == .waitlisted ? "Waitlist" : booking.status.rawValue, color: color(booking.status))
+            StatusBadge(text: statusText(booking), color: isWaitingForProvider(booking) ? Theme.warning : color(booking.status))
             Text(booking.activityTitle)
                 .font(.headline)
                 .foregroundStyle(Theme.ink)
@@ -100,6 +103,16 @@ struct MyBookingsView: View {
             Text(booking.reference)
                 .font(.caption.monospaced())
                 .foregroundStyle(Theme.ink2)
+
+            if isWaitingForProvider(booking) {
+                Text("The provider will confirm you attended. Then you can log it in My Log for +100 pts.")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.ink2)
+            } else if booking.status == .completed {
+                Label("You attended. Log it in My Log for +100 pts.", systemImage: "checkmark.seal")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.success)
+            }
 
             if booking.status == .waitlisted {
                 Text("If a spot opens you'll get a notification.")
@@ -118,6 +131,12 @@ struct MyBookingsView: View {
                     }
                     .buttonStyle(.huwa(.outline, fullWidth: false))
                 }
+                if booking.status == .confirmed && !showPast && booking.participants < BookingViewModel.maxParticipants {
+                    Button("Add seats") {
+                        bookingToAddSeats = booking
+                    }
+                    .buttonStyle(.huwa(.outline, fullWidth: false))
+                }
                 if booking.status == .confirmed && !showPast {
                     NavigationLink("Code") {
                         BookingConfirmationView(booking: booking)
@@ -128,6 +147,19 @@ struct MyBookingsView: View {
         }
         .huwaCard()
         .overlay(RoundedRectangle(cornerRadius: Theme.cornerRadius).stroke(Theme.line))
+    }
+
+    func isWaitingForProvider(_ booking: Booking) -> Bool {
+        booking.status == .confirmed && booking.date < Date()
+    }
+
+    func statusText(_ booking: Booking) -> String {
+        if isWaitingForProvider(booking) { return "Waiting for provider" }
+        switch booking.status {
+        case .waitlisted: return "Waitlist"
+        case .completed: return "Attended"
+        default: return booking.status.rawValue
+        }
     }
 
     func color(_ status: BookingStatus) -> Color {

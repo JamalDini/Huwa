@@ -9,8 +9,8 @@ import FirebaseAnalytics
 
 @Observable
 class HobbyLogViewModel {
-    var experiences: [ExperienceEntry] = []     
-    var completedBookings: [Booking] = []      
+    var experiences: [ExperienceEntry] = []
+    var completedBookings: [Booking] = []
     var earnedBadges: [EarnedBadge] = []
     var errorMessage: String?
 
@@ -18,7 +18,6 @@ class HobbyLogViewModel {
     @ObservationIgnored private var listeners: [ListenerRegistration] = []
     private var db: Firestore { Firestore.firestore() }
 
-    // MARK: Live updates
 
     func startListening(userId: String) {
         guard !isPreview, listeners.isEmpty else { return }
@@ -44,14 +43,11 @@ class HobbyLogViewModel {
         experiences.map { $0.durationMinutes }.reduce(0, +) / 60
     }
 
-
     var bookingsToLog: [Booking] {
         completedBookings.filter { booking in
             !experiences.contains { $0.activityId == booking.activityId }
         }
     }
-
-
 
 
     func add(_ entry: ExperienceEntry, auth: AuthViewModel) throws {
@@ -60,7 +56,7 @@ class HobbyLogViewModel {
         experiences.append(entry)
         try changePoints(by: entry.points, auth: auth)
         Analytics.logEvent("add_experience", parameters: ["category": entry.category, "verified": entry.isVerified ? "yes" : "no"])
-        try checkBadges(auth: auth)                 
+        try checkBadges(auth: auth)                 // Task 4
     }
 
     func update(_ entry: ExperienceEntry) throws {
@@ -76,14 +72,20 @@ class HobbyLogViewModel {
 
     func changePoints(by amount: Int, auth: AuthViewModel) throws {
         guard var user = auth.profile else { return }
+        let oldRank = rank(for: user.points)
         user.points = max(0, user.points + amount)
         try auth.saveProfile(user)
+
+        let newRank = rank(for: user.points)
+        if newRank.minimumPoints > oldRank.minimumPoints {
+            NotificationService.send(to: user.id, kind: .badge, title: "New rank!", message: "You are now a " + newRank.title + ". " + newRank.perk)
+            Analytics.logEvent(AnalyticsEventLevelUp, parameters: [AnalyticsParameterLevel: newRank.minimumPoints])
+        }
     }
 
 
-
     func progress(for badge: Badge) -> Int {
-        let list = experiences.filter { badge.category == nil || $0.category == badge.category }
+        let list = experiences.filter { $0.isVerified && (badge.category == nil || $0.category == badge.category) }
         return Set(list.map { $0.title }).count
     }
 

@@ -35,6 +35,10 @@ struct AddExperienceView: View {
                     }
                 }
 
+                Label(isFromBooking ? "Attended bookings give +100 pts and count for badges." : "Personal entries are just for you. They don't give points.", systemImage: "info.circle")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.ink2)
+
                 if isFromBooking {
                     if viewModel.bookingsToLog.isEmpty {
                         Text("No attended bookings to log yet.")
@@ -180,7 +184,7 @@ struct AddExperienceView: View {
             return
         }
         let verified = fromBooking != nil
-        let entry = ExperienceEntry(userId: user.id, title: title, category: category, date: date, durationMinutes: duration, locationName: location, notes: notes, rating: rating, isVerified: verified, activityId: fromBooking?.activityId, isPublic: isPublic, photoURLs: photoURL.map { [$0] } ?? [], points: verified ? 100 : 50)
+        let entry = ExperienceEntry(userId: user.id, title: title, category: category, date: date, durationMinutes: duration, locationName: location, notes: notes, rating: rating, isVerified: verified, activityId: fromBooking?.activityId, isPublic: isPublic, photoURLs: photoURL.map { [$0] } ?? [], points: verified ? 100 : 0)     // Only attended bookings give points
         do {
             try viewModel.add(entry, auth: auth)
             dismiss()
