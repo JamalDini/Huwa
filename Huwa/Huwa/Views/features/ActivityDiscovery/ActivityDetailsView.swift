@@ -33,7 +33,7 @@ struct ActivityDetailsView: View {
                         .font(.largeTitle.bold())
                         .foregroundStyle(Theme.ink)
                     NavigationLink {
-                        ContentUnavailableView("Connect work here", systemImage: "home")
+                        ReviewsView(activity: activity)
                         
                     } label: {
                         ActivityInfoLine(activity: activity)
@@ -110,7 +110,7 @@ struct ActivityDetailsView: View {
             }
         }
         .navigationDestination(isPresented: $showBooking) {
-            ContentUnavailableView("Connect page to this", systemImage: "home")
+            BookingView(activity: activity)
         }
         .errorAlert($viewModel.errorMessage)
         .onAppear {
