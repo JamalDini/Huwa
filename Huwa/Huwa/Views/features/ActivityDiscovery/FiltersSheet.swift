@@ -16,6 +16,26 @@ struct FiltersSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: Theme.spacingL) {
+                    group("Rating & sort") {
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), alignment: .leading)], alignment: .leading, spacing: 8) {
+                            ChipView(title: "4.5+ ★", isSelected: filters.minRating == 4.5) {
+                                filters.minRating = filters.minRating == 4.5 ? 0 : 4.5
+                            }
+                            ForEach(SortOption.allCases, id: \.self) { option in
+                                ChipView(title: option.rawValue, isSelected: filters.sort == option) { filters.sort = option }
+                            }
+                        }
+                    }
+
+                    group("Difficulty") {
+                        HStack(spacing: Theme.spacingS) {
+                            ChipView(title: "Any", isSelected: filters.difficulty == nil) { filters.difficulty = nil }
+                            ForEach(Difficulty.allCases, id: \.self) { level in
+                                ChipView(title: level.rawValue, isSelected: filters.difficulty == level) { filters.difficulty = level }
+                            }
+                        }
+                    }
+
                     group("Price per person") {
                         Slider(value: $filters.maxPrice, in: 0...50, step: 5)
                             .tint(Theme.brown)
@@ -28,26 +48,6 @@ struct FiltersSheet: View {
                         .foregroundStyle(Theme.ink2)
                         Toggle("Free only", isOn: $filters.onlyFree)
                             .tint(Theme.brown)
-                    }
-
-                    group("Difficulty") {
-                        HStack(spacing: Theme.spacingS) {
-                            ChipView(title: "Any", isSelected: filters.difficulty == nil) { filters.difficulty = nil }
-                            ForEach(Difficulty.allCases, id: \.self) { level in
-                                ChipView(title: level.rawValue, isSelected: filters.difficulty == level) { filters.difficulty = level }
-                            }
-                        }
-                    }
-
-                    group("Rating & sort") {
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), alignment: .leading)], alignment: .leading, spacing: 8) {
-                            ChipView(title: "4.5+ ★", isSelected: filters.minRating == 4.5) {
-                                filters.minRating = filters.minRating == 4.5 ? 0 : 4.5
-                            }
-                            ForEach(SortOption.allCases, id: \.self) { option in
-                                ChipView(title: option.rawValue, isSelected: filters.sort == option) { filters.sort = option }
-                            }
-                        }
                     }
                 }
                 .padding()

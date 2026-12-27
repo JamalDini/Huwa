@@ -1,7 +1,3 @@
-//
-//  Review.swift
-//
-
 import Foundation
 
 struct Review: Identifiable, Hashable, Codable {

@@ -89,14 +89,9 @@ struct HostHomeView: View {
     }
 
 
-
     func header(_ user: AppUser) -> some View {
         HStack(spacing: 12) {
-            NavigationLink {
-                ContentUnavailableView("Coming soon", systemImage: "hammer")   // Abdulaziz: ProfileView()
-            } label: {
-                AvatarView(initials: String(user.firstName.prefix(1) + user.lastName.prefix(1)), size: 52)
-            }
+            AvatarView(initials: String(user.firstName.prefix(1) + user.lastName.prefix(1)), size: 52)   // Opened from Profile, so no link back
             VStack(alignment: .leading, spacing: 2) {
                 Text("Hi, " + user.firstName)
                     .font(.title2.bold())
@@ -168,7 +163,6 @@ struct HostHomeView: View {
         }
     }
 }
-
 
 struct DateBox: View {
     let date: Date

@@ -142,15 +142,6 @@ struct SignUpView: View {
         }
     }
 
-    /// The role comes from the email ending.
-    func roleFor(email: String) -> UserRole {
-        let value = email.lowercased()
-        if value.hasSuffix("@host.huwa.bh") { return .host }
-        if value.hasSuffix("@provider.huwa.bh") { return .provider }
-        if value.hasSuffix("@admin.huwa.bh") { return .admin }
-        return .explorer
-    }
-
     func createAccount() async {
         guard interests.count >= 3 else {
             return presentAlert("Interests", "Pick at least 3 interests.")
@@ -159,7 +150,7 @@ struct SignUpView: View {
         defer { isLoading = false }
         
         let auth = self.auth
-        var user = AppUser(firstName: firstName, lastName: lastName, email: email.lowercased(), role: roleFor(email: email), interests: interests, homeArea: "Manama", bio: "", photoURL: nil, points: 0, isProfilePublic: true, isSuspended: false, followingIds: [], savedActivityIds: [], searchRadiusKm: 10, businessName: nil)
+        var user = AppUser(firstName: firstName, lastName: lastName, email: email.lowercased(),role: .explorer, interests: interests, homeArea: "Manama", bio: "", photoURL: nil, points: 0, isProfilePublic: true, isSuspended: false, followingIds: [], savedActivityIds: [], searchRadiusKm: 10, businessName: nil)
         do {
             
             user.id = try await auth.signUp(email: user.email, password: password)

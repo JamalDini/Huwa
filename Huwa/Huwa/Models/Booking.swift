@@ -1,7 +1,3 @@
-//
-//  Booking.swift
-//
-
 import Foundation
 
 struct Booking: Identifiable, Hashable, Codable {

@@ -37,7 +37,7 @@ struct AdminOverviewView: View {
                     Divider()
                     row("flag", "Reported content", count: viewModel.openReports.count) { ReportsView(viewModel: viewModel) }
                     Divider()
-                    row("person.2", "Manage users") { UsersAdminView(viewModel: viewModel) }  
+                    row("person.2", "Manage users") { UsersAdminView(viewModel: viewModel) }
                 }
                 .huwaCard(padding: 0)
 
@@ -76,11 +76,7 @@ struct AdminOverviewView: View {
 
     func header(_ user: AppUser) -> some View {
         HStack(spacing: 12) {
-            NavigationLink {
-                ProfileView()
-            } label: {
-                AvatarView(initials: String(user.firstName.prefix(1) + user.lastName.prefix(1)), size: 52)
-            }
+            AvatarView(initials: String(user.firstName.prefix(1) + user.lastName.prefix(1)), size: 52)   
             VStack(alignment: .leading, spacing: 2) {
                 Text("Hi, " + user.firstName)
                     .font(.title2.bold())

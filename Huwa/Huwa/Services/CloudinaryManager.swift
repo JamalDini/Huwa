@@ -4,6 +4,7 @@
 //  Uploads images to Cloudinary.
 //
 
+
 import UIKit
 
 enum CloudinaryError: Error {
@@ -15,12 +16,15 @@ class CloudinaryManager {
     static let shared = CloudinaryManager()   // Singleton
 
     // Replace with your Cloudinary credentials
+
     let cloudName = "e8b6yewl"
     let uploadPreset = "huwa_preset"
 
     private init() {}
 
     func uploadImage(_ image: UIImage) async throws -> String {
+
+        // Step 1: Convert UIImage to JPEG data
         guard let imageData = image.jpegData(compressionQuality: 0.8) else {
             throw CloudinaryError.invalidImage
         }
