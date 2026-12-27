@@ -27,7 +27,7 @@ struct ApprovalsView: View {
                         ForEach(viewModel.pendingActivities) { activity in
                             card(type: "Listing", title: activity.title, subtitle: activity.providerName + " · " + activity.category + " · " + activity.price.bhdText, details: activity.summary) {
                                 NavigationLink("View listing") {
-                                    ContentUnavailableView("Coming soon", systemImage: "hammer")   // ActivityDetailsView(activity: activity)
+                                    ActivityDetailsView(activity: activity) 
                                 }
                                 .buttonStyle(.huwa(.outline, fullWidth: false))
                             } onApprove: {
