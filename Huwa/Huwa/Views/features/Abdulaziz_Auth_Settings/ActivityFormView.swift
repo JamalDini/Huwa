@@ -1,6 +1,9 @@
-
+//
+//  ActivityFormView.swift
+//
 
 import SwiftUI
+import MapKit
 
 struct ActivityFormView: View {
     let activity: Activity?
@@ -18,8 +21,12 @@ struct ActivityFormView: View {
     @State private var minimumAge = 0
     @State private var area = BahrainArea.all[0]
     @State private var address = ""
+    @State private var pinLatitude: Double?          // the exact place picked on the map
+    @State private var pinLongitude: Double?
+    @State private var showLocationPicker = false
     @State private var included = ""
     @State private var newSessionDate = Date().addingTimeInterval(86_400)
+    @State private var showDatePicker = false
     @State private var imageURL: String?
     @State private var errorMessage: String?
 
@@ -62,6 +69,21 @@ struct ActivityFormView: View {
                     HuwaTextField(title: "Location", text: $address, prompt: "Road, block", systemImage: "mappin")
                 }
 
+                label("Exact location")
+                PinnedLocationField(latitude: pinLatitude, longitude: pinLongitude) {
+                    showLocationPicker = true
+                }
+                .sheet(isPresented: $showLocationPicker) {
+                    LocationPickerView(start: CLLocationCoordinate2D(latitude: pinLatitude ?? area.latitude, longitude: pinLongitude ?? area.longitude)) { coordinate, name in
+                        pinLatitude = coordinate.latitude
+                        pinLongitude = coordinate.longitude
+                        area = BahrainArea.nearest(to: coordinate)
+                        if address.isEmpty, let name {
+                            address = name
+                        }
+                    }
+                }
+
                 HStack(spacing: Theme.spacingS) {
                     HuwaTextField(title: "Price per person (BHD)", text: $priceText, prompt: "0 = free")
                         .keyboardType(.decimalPad)
@@ -88,8 +110,31 @@ struct ActivityFormView: View {
                         .font(.subheadline)
                         .huwaCard(padding: 12)
                     }
-                    DatePicker("New session", selection: $newSessionDate, in: Date()...)
-                        .huwaCard(padding: 12)
+                    label("New session")
+                    Button {
+                        showDatePicker = true
+                    } label: {
+                        HStack(spacing: 8) {
+                            Image(systemName: "calendar")
+                                .foregroundStyle(Theme.ink2)
+                            Text(newSessionDate.formatted(date: .abbreviated, time: .shortened))
+                                .foregroundStyle(Theme.ink)
+                            Spacer()
+                        }
+                        .padding(.horizontal, 12)
+                        .frame(maxWidth: .infinity, minHeight: 50)
+                        .background(Theme.card, in: .rect(cornerRadius: 12))
+                        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.line))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("New session, " + newSessionDate.formatted(date: .long, time: .shortened))
+                    .sheet(isPresented: $showDatePicker) {
+                        DatePicker("New session", selection: $newSessionDate, in: Date()...)
+                            .datePickerStyle(.graphical)
+                            .tint(Theme.brown)
+                            .padding()
+                            .presentationDetents([.large])
+                    }
                     Button("Add session", systemImage: "plus") {
                         do {
                             try viewModel.addSession(activityId: activity.id, date: newSessionDate, capacity: capacity)
@@ -132,7 +177,6 @@ struct ActivityFormView: View {
             }
         }
     }
-
 
     func label(_ text: String) -> some View {
         Text(text)
@@ -177,6 +221,8 @@ struct ActivityFormView: View {
         address = activity.address
         included = activity.included.joined(separator: ", ")
         area = BahrainArea.all.first { $0.name == activity.area } ?? BahrainArea.all[0]
+        pinLatitude = activity.latitude
+        pinLongitude = activity.longitude
         imageURL = activity.imageURL
         priceText = activity.price == 0 ? "" : String(activity.price)
     }
@@ -203,8 +249,8 @@ struct ActivityFormView: View {
         item.minimumAge = minimumAge
         item.area = area.name
         item.address = address
-        item.latitude = area.latitude
-        item.longitude = area.longitude
+        item.latitude = pinLatitude ?? area.latitude      
+        item.longitude = pinLongitude ?? area.longitude
         item.included = items
         item.imageURL = imageURL
         item.status = .pending      // every new or edited listing goes back to the admin

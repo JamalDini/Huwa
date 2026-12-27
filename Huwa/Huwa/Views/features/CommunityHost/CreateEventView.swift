@@ -3,6 +3,7 @@
 //
 
 import SwiftUI
+import MapKit
 
 struct CreateEventView: View {
     var event: CommunityEvent? = nil
@@ -15,6 +16,9 @@ struct CreateEventView: View {
     @State private var showDatePicker = false
     @State private var area = BahrainArea.all[0]
     @State private var locationName = ""
+    @State private var pinLatitude: Double?          // the exact place picked on the map
+    @State private var pinLongitude: Double?
+    @State private var showLocationPicker = false
     @State private var capacity = 20
     @State private var ticketPrice = 0.0
     @State private var whatToBring = ""
@@ -131,6 +135,21 @@ struct CreateEventView: View {
                     HuwaTextField(title: "Location", text: $locationName, prompt: "Meeting point", systemImage: "mappin")
                 }
 
+                label("Exact location")
+                PinnedLocationField(latitude: pinLatitude, longitude: pinLongitude) {
+                    showLocationPicker = true
+                }
+                .sheet(isPresented: $showLocationPicker) {
+                    LocationPickerView(start: CLLocationCoordinate2D(latitude: pinLatitude ?? area.latitude, longitude: pinLongitude ?? area.longitude)) { coordinate, name in
+                        pinLatitude = coordinate.latitude
+                        pinLongitude = coordinate.longitude
+                        area = BahrainArea.nearest(to: coordinate)
+                        if locationName.isEmpty, let name {
+                            locationName = name
+                        }
+                    }
+                }
+
                 label("Price")
                 HStack(spacing: Theme.spacingS) {
                     ChipView(title: "Free RSVP", isSelected: !isTicketed) { isTicketed = false }
@@ -178,6 +197,9 @@ struct CreateEventView: View {
         category = event.category
         date = event.date
         locationName = event.locationName
+        pinLatitude = event.latitude
+        pinLongitude = event.longitude
+        area = BahrainArea.nearest(to: CLLocationCoordinate2D(latitude: event.latitude, longitude: event.longitude))
         capacity = event.capacity
         ticketPrice = event.ticketPrice
         whatToBring = event.whatToBring.joined(separator: ", ")
@@ -200,8 +222,8 @@ struct CreateEventView: View {
         item.symbol = Category.all.first { $0.name == category }?.symbol ?? "star"
         item.date = date
         item.locationName = locationName
-        item.latitude = area.latitude
-        item.longitude = area.longitude
+        item.latitude = pinLatitude ?? area.latitude       // the exact pin, or the middle of the area
+        item.longitude = pinLongitude ?? area.longitude
         item.capacity = max(capacity, item.attendeeIds.count)
         item.ticketPrice = ticketPrice
         item.whatToBring = whatToBring.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
@@ -221,6 +243,8 @@ struct CreateEventView: View {
             title = ""
             details = ""
             locationName = ""
+            pinLatitude = nil
+            pinLongitude = nil
             whatToBring = ""
             imageURL = nil
         }
