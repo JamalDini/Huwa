@@ -56,23 +56,28 @@ struct RemoteImage: View {
 
     var body: some View {
         if let urlString, let url = URL(string: urlString) {
-            AsyncImage(url: url) { phase in
-                switch phase {
-                case .success(let image):
-                    image.resizable().scaledToFill()
-                case .failure:
-                    CoverView(symbol: symbol, height: height)
-                        .onAppear {
-                            if retryCount < 2 { retryCount += 1 }
+            // The empty box decides the size (screen width × height), and the photo fills it.
+            // Without it, a wide photo makes the whole page wider than the screen.
+            Color.clear
+                .frame(maxWidth: .infinity)
+                .frame(height: height)
+                .overlay {
+                    AsyncImage(url: url) { phase in
+                        switch phase {
+                        case .success(let image):
+                            image.resizable().scaledToFill()
+                        case .failure:
+                            CoverView(symbol: symbol, height: height)
+                                .onAppear {
+                                    if retryCount < 2 { retryCount += 1 }
+                                }
+                        default:
+                            CoverView(symbol: symbol, height: height)
                         }
-                default:
-                    CoverView(symbol: symbol, height: height)
+                    }
+                    .id("\(urlString)-\(retryCount)")   // new id = load again
                 }
-            }
-            .id("\(urlString)-\(retryCount)")   // new id = load again
-            .frame(height: height)
-            .frame(maxWidth: .infinity)
-            .clipped()
+                .clipped()
         } else {
             CoverView(symbol: symbol, height: height)
         }

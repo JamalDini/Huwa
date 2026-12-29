@@ -74,9 +74,13 @@ struct ActivityDetailsView: View {
                     if !activity.included.isEmpty {
                         SectionHeader(title: "What's included")
                         ForEach(activity.included, id: \.self) { item in
-                            Label(item, systemImage: "checkmark.circle.fill")
-                                .foregroundStyle(Theme.ink)
-                                .symbolRenderingMode(.multicolor)
+                            Label {
+                                Text(item)
+                                    .foregroundStyle(Theme.ink)
+                            } icon: {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .foregroundStyle(Theme.brown)       
+                            }
                         }
                     }
 
@@ -146,4 +150,3 @@ struct ActivityDetailsView: View {
     }
     .environment(AuthViewModel.preview(0))
 }
-
