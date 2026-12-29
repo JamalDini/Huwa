@@ -91,7 +91,6 @@ struct ApprovalsView: View {
         ContentUnavailableView("All caught up", systemImage: "checkmark.seal")
     }
 
-    
     func card<Extra: View>(type: String, title: String, subtitle: String, details: String, @ViewBuilder extra: () -> Extra, onApprove: @escaping () -> Void, onReject: @escaping () -> Void) -> some View {
         VStack(alignment: .leading, spacing: Theme.spacingS) {
             StatusBadge(text: type, color: Theme.ink, background: Theme.sand)

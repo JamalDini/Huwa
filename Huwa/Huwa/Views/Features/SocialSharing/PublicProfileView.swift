@@ -2,7 +2,6 @@
 //  PublicProfileView.swift
 //  Huwa
 //
-//  Figma: Public-Profile
 //
 
 import SwiftUI
@@ -11,6 +10,14 @@ struct PublicProfileView: View {
     let user: AppUser
     var viewModel: SocialViewModel
     @Environment(AuthViewModel.self) private var auth
+
+    var current: AppUser {
+        viewModel.user(id: user.id) ?? user
+    }
+
+    var followerCount: Int {
+        viewModel.users.filter { $0.followingIds.contains(user.id) }.count
+    }
 
     var isFollowing: Bool {
         auth.profile?.followingIds.contains(user.id) ?? false
@@ -34,7 +41,8 @@ struct PublicProfileView: View {
 
                 HStack {
                     stat("\(viewModel.publicExperiences.count)", "Experiences")
-                    stat("\(user.followingIds.count)", "Following")
+                    stat("\(followerCount)", "Followers")
+                    stat("\(current.followingIds.count)", "Following")
                 }
                 .huwaCard()
 

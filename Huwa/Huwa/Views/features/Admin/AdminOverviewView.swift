@@ -73,20 +73,21 @@ struct AdminOverviewView: View {
         .errorAlert($errorMessage)
     }
 
-
     func header(_ user: AppUser) -> some View {
-        HStack(spacing: 12) {
-            AvatarView(initials: String(user.firstName.prefix(1) + user.lastName.prefix(1)), size: 52)   
-            VStack(alignment: .leading, spacing: 2) {
+        HStack(alignment: .center, spacing: 14) {
+            AvatarView(initials: String(user.firstName.prefix(1) + user.lastName.prefix(1)), size: 56)   // Opened from Profile so no link back
+            VStack(alignment: .leading, spacing: 6) {
                 Text("Hi, " + user.firstName)
                     .font(.title2.bold())
                     .foregroundStyle(Theme.ink)
+                    .lineLimit(1)
                 Text("Huwa Admin team")
-                    .font(.footnote)
+                    .font(.subheadline)
                     .foregroundStyle(Theme.ink2)
                 StatusBadge(text: "Admin", color: .white, background: Theme.brown)
+                    .padding(.top, 2)
             }
-            Spacer()
+            Spacer(minLength: 8)
             IconCircleButton(systemImage: "rectangle.portrait.and.arrow.right", label: "Log out") {
                 do {
                     try auth.signOut()
@@ -95,6 +96,7 @@ struct AdminOverviewView: View {
                 }
             }
         }
+        .padding(.bottom, Theme.spacingS)
     }
 
     func statTile(_ icon: String, _ value: String, _ title: String) -> some View {

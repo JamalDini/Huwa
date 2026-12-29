@@ -50,6 +50,10 @@ struct UsersAdminView: View {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 320), alignment: .top)], spacing: Theme.spacingM) {
                     ForEach(list) { user in
                         HStack(spacing: 12) {
+                            NavigationLink {
+                                ProfileLoaderView(userId: user.id)
+                            } label: {
+                            HStack(spacing: 12) {
                             AvatarView(initials: String(user.firstName.prefix(1) + user.lastName.prefix(1)), size: 40)
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(user.firstName + " " + user.lastName)
@@ -62,6 +66,9 @@ struct UsersAdminView: View {
                                     .lineLimit(1)
                                 StatusBadge(text: user.isSuspended ? "Suspended" : user.role.rawValue, color: user.isSuspended ? Theme.error : Theme.brown)
                             }
+                            }
+                            }
+                            .buttonStyle(.plain)
                             Spacer(minLength: 8)
                             if user.role != .admin {
                                 Button(user.isSuspended ? "Restore" : "Suspend") {

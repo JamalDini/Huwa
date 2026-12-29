@@ -4,6 +4,7 @@
 
 import SwiftUI
 
+// Small sand square with a symbol (list rows, info tiles).
 struct CategoryIcon: View {
     let symbol: String
     var size: CGFloat = 56
@@ -18,8 +19,7 @@ struct CategoryIcon: View {
     }
 }
 
-
-// Shows default image when an activity has no photo yet.
+// Shown when an activity has no photo yet.
 struct CoverView: View {
     let symbol: String
     var height: CGFloat = 150
@@ -46,21 +46,30 @@ struct CoverView: View {
     }
 }
 
-
+// Loads a Cloudinary/remote image, falling back to `CoverView`.
+// Tries again (up to 2 times) if loading fails.
 struct RemoteImage: View {
     let urlString: String?
     let symbol: String
     var height: CGFloat = 160
+    @State private var retryCount = 0
 
     var body: some View {
         if let urlString, let url = URL(string: urlString) {
             AsyncImage(url: url) { phase in
-                if let image = phase.image {
+                switch phase {
+                case .success(let image):
                     image.resizable().scaledToFill()
-                } else {
+                case .failure:
+                    CoverView(symbol: symbol, height: height)
+                        .onAppear {
+                            if retryCount < 2 { retryCount += 1 }
+                        }
+                default:
                     CoverView(symbol: symbol, height: height)
                 }
             }
+            .id("\(urlString)-\(retryCount)")   // new id = load again
             .frame(height: height)
             .frame(maxWidth: .infinity)
             .clipped()
@@ -69,7 +78,6 @@ struct RemoteImage: View {
         }
     }
 }
-
 
 #Preview("CategoryIcon") {
     HStack {

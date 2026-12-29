@@ -34,24 +34,31 @@ struct ActivityDetailsView: View {
                         .foregroundStyle(Theme.ink)
                     NavigationLink {
                         ReviewsView(activity: activity)
-                        
                     } label: {
                         ActivityInfoLine(activity: activity)
                     }
 
-                    HStack(spacing: 12) {
-                        AvatarView(initials: String(activity.providerName.prefix(2)).uppercased())
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(activity.providerName)
-                                .font(.headline)
-                                .foregroundStyle(Theme.ink)
-                            Text("Activity Provider")
-                                .font(.footnote)
-                                .foregroundStyle(Theme.ink2)
+                    NavigationLink {
+                        ProfileLoaderView(userId: activity.providerId)
+                    } label: {
+                        HStack(spacing: 12) {
+                            AvatarView(initials: String(activity.providerName.prefix(2)).uppercased())
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(activity.providerName)
+                                    .font(.headline)
+                                    .foregroundStyle(Theme.ink)
+                                Text("Activity Provider")
+                                    .font(.footnote)
+                                    .foregroundStyle(Theme.ink2)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .foregroundStyle(Theme.ink3)
                         }
+                        .huwaCard(padding: 12)
+                        .overlay(RoundedRectangle(cornerRadius: Theme.cornerRadius).stroke(Theme.line))
                     }
-                    .huwaCard(padding: 12)
-                    .overlay(RoundedRectangle(cornerRadius: Theme.cornerRadius).stroke(Theme.line))
+                    .buttonStyle(.plain)
 
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 150))], spacing: Theme.spacingS) {
                         InfoTile(systemImage: "clock", title: "Duration", value: activity.durationMinutes.durationText)
