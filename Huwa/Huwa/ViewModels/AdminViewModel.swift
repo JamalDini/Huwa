@@ -96,12 +96,31 @@ class AdminViewModel {
         switch report.targetType {
         case .review:
             try await target.updateData(["isHidden": true])
+            // The hidden review must not count in the activity's rating any more
+            if let review = try? await target.getDocument(as: Review.self) {
+                await ReviewsViewModel.updateRating(activityId: review.activityId)
+            }
         case .post:
             try await target.delete()
         case .activity:
-            try await target.updateData(["status": ApprovalStatus.paused.rawValue])
+            // Rejected (not Paused), so the provider can't just press Resume.
+            // They must fix it, and it goes back to the admin.
+            try await target.updateData([
+                "status": ApprovalStatus.rejected.rawValue,
+                "adminNote": "Removed after a report: " + report.reason
+            ])
+            if let activity = try? await target.getDocument(as: Activity.self) {
+                NotificationService.send(to: activity.providerId, kind: .approval, title: "Listing removed", message: activity.title + ": " + report.reason)
+            }
         case .event:
             try await target.updateData(["status": ApprovalStatus.cancelled.rawValue])
+            // Tell the host and everyone going
+            if let event = try? await target.getDocument(as: CommunityEvent.self) {
+                NotificationService.send(to: event.hostId, kind: .event, title: "Event removed", message: event.title + ": " + report.reason)
+                for id in event.attendeeIds {
+                    NotificationService.send(to: id, kind: .event, title: "Event cancelled", message: event.title)
+                }
+            }
         case .user:
             try await target.updateData(["isSuspended": true])
         }

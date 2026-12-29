@@ -77,7 +77,7 @@ class EventsViewModel {
                 Analytics.logEvent(AnalyticsEventJoinGroup, parameters: [AnalyticsParameterGroupID: changed.id])
                 NotificationService.send(to: userId, kind: .event, title: "You're going!", message: changed.title)
                 // Reminder on the phone the day before
-                ReminderService.schedule(id: "event-" + changed.id, title: "Tomorrow: " + changed.title, body: changed.date.formatted(date: .omitted, time: .shortened) + " · " + changed.locationName, at: changed.date)
+                ReminderService.schedule(id: "event-" + changed.id, title: "Reminder: " + changed.title, body: changed.date.formatted(date: .omitted, time: .shortened) + " · " + changed.locationName, at: changed.date)
             }
         }
         guard !isPreview else { return }

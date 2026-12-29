@@ -21,6 +21,11 @@ struct EventDetailsView: View {
         return current.attendeeIds.contains(id)
     }
 
+    // Past events and the host's own event have no Join/Leave button.
+    var canJoinOrLeave: Bool {
+        current.date > Date() && current.hostId != auth.profile?.id
+    }
+
     var spotsLeft: Int {
         max(0, current.capacity - current.attendeeIds.count)
     }
@@ -139,18 +144,24 @@ struct EventDetailsView: View {
                         .foregroundStyle(Theme.ink2)
                 }
                 Spacer()
+                if !canJoinOrLeave {
+                    Text(current.date <= Date() ? "This event has ended" : "Your event")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Theme.ink2)
+                } else {
                 Button(isGoing ? "Leave event" : (current.ticketPrice > 0 ? "Buy ticket" : "Join event")) {
                     if isGoing {
                         showLeave = true
                     } else if current.ticketPrice > 0 {
                         showPayment = true
                     } else {
-                        toggleJoin()                
+                        toggleJoin()
                     }
                 }
                 .buttonStyle(.huwa(isGoing ? .outline : .primary))
                 .frame(width: 200)
                 .disabled(!isGoing && spotsLeft == 0)
+                }
             }
             .padding()
             .background(Theme.card)

@@ -41,6 +41,23 @@ struct AdminOverviewView: View {
                 }
                 .huwaCard(padding: 0)
 
+                // Super admin tools (only the super admin sees them)
+                if auth.profile?.isSuper == true {
+                    Text("SUPER ADMIN")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Theme.ink2)
+                    VStack(spacing: 0) {
+                        row("megaphone", "Send announcement", subtitle: "To everyone or one role") { BroadcastView() }
+                        Divider()
+                        row("list.bullet.rectangle", "Full admin log", subtitle: "Every action, by admin") { AdminAuditView() }
+                        Divider()
+                        row("eye.slash", "Published listings & events", subtitle: "Unpublish if needed") { PublishedContentView() }
+                        Divider()
+                        row("ticket", "All bookings", subtitle: "Cancel a booking") { BookingsAdminView() }
+                    }
+                    .huwaCard(padding: 0)
+                }
+
                 SectionHeader(title: "Recent activity")
                 if viewModel.adminLog.isEmpty {
                     Text("No admin actions yet.")
@@ -84,7 +101,7 @@ struct AdminOverviewView: View {
                 Text("Huwa Admin team")
                     .font(.subheadline)
                     .foregroundStyle(Theme.ink2)
-                StatusBadge(text: "Admin", color: .white, background: Theme.brown)
+                StatusBadge(text: user.isSuper ? "Super Admin" : "Admin", color: .white, background: Theme.brown)
                     .padding(.top, 2)
             }
             Spacer(minLength: 8)

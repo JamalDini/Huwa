@@ -10,7 +10,7 @@ import FirebaseFirestore
 @Observable
 class AuthViewModel {
     var user: User?                  // nil = nobody is signed in
-    var profile: AppUser?            // Huwa profile: name, role, points…
+    var profile: AppUser?            // Huwa profile: name, role, points etc.
     var isCheckingSession = true     // true until Firebase reports the session
 
     @ObservationIgnored var isPreview = false
@@ -27,7 +27,7 @@ class AuthViewModel {
         }
     }
 
-    /// Keeps `profile` up to date (points, role, suspended…). The profile has the same email.
+    // Keeps `profile` up to date (points, role, suspended…). The profile has the same email.
     private func listenToProfile(email: String?) {
         profileListener?.remove()
         profileListener = nil
@@ -49,7 +49,7 @@ class AuthViewModel {
         UserDefaults.standard.set(result.user.uid, forKey: UserDefaultsKeys.userID)
     }
 
-    /// Creates the Firebase account and returns its user ID.
+    // Creates the Firebase account and returns its user ID.
     func signUp(email: String, password: String) async throws -> String {
         let result = try await Auth.auth().createUser(withEmail: email, password: password)
         UserDefaults.standard.set(result.user.uid, forKey: UserDefaultsKeys.userID)
@@ -59,16 +59,17 @@ class AuthViewModel {
     func signOut() throws {
         try Auth.auth().signOut()
         UserDefaults.standard.removeObject(forKey: UserDefaultsKeys.userID)
+        // The next person on this phone starts in the normal (Explorer) view
+        UserDefaults.standard.removeObject(forKey: RoleTabView.modeKey)
     }
 
-    /// Saves the signed-in user's profile (points, saved activities, following…).
+    // Saves the signed-in user's profile (points, saved activities, following…).
     func saveProfile(_ profile: AppUser) throws {
         self.profile = profile
         guard !isPreview else { return }
         try Firestore.firestore().collection("users").document(profile.id).setData(from: profile)
     }
 
-    /// For #Preview: 0 Sara, 1 Ali, 2 Fatima (host), 3 Khalid (provider), 4 Noor (admin).
     static func preview(_ index: Int = 0) -> AuthViewModel {
         let auth = AuthViewModel()
         auth.isPreview = true

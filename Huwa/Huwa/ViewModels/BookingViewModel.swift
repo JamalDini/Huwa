@@ -69,13 +69,13 @@ class BookingViewModel {
         sessions.filter { $0.date > Date() }.sorted { $0.date < $1.date }
     }
 
-    /// The days that have upcoming sessions.
+    // The days that have upcoming sessions.
     var days: [Date] {
         let all = upcomingSessions.map { Calendar.current.startOfDay(for: $0.date) }
         return Array(Set(all)).sorted()
     }
 
-    /// Sessions on one day, or all of them when no day is chosen.
+    // Sessions on one day, or all of them when no day is chosen.
     func sessions(on day: Date?) -> [ActivitySession] {
         guard let day else { return upcomingSessions }
         return upcomingSessions.filter { Calendar.current.isDate($0.date, inSameDayAs: day) }
@@ -89,13 +89,13 @@ class BookingViewModel {
         sessions(on: day).reduce(0) { $0 + spotsLeft($1) }
     }
 
-    /// Price × people, plus the booking fee when the activity is not free.
+    // Price × people, plus the booking fee when the activity is not free.
     func total(activity: Activity, participants: Int) -> Double {
         let price = activity.price * Double(participants)
         return activity.price == 0 ? 0 : price + Self.bookingFee
     }
 
-    /// My waitlist booking for this session, if I have one.
+    // My waitlist booking for this session, if I have one.
     func waitlistBooking(for session: ActivitySession) -> Booking? {
         myBookings.first { $0.sessionId == session.id && $0.status == .waitlisted }
     }
@@ -108,7 +108,7 @@ class BookingViewModel {
 
 
 
-    /// Saves the booking. If there are not enough seats it goes on the waitlist.
+    // Saves the booking. If there are not enough seats it goes on the waitlist.
     func book(activity: Activity, session: ActivitySession, participants: Int, payment: PaymentMethod, user: AppUser) throws -> Booking {
         var current = session
         let spotsLeft = current.capacity - current.bookedCount
@@ -133,25 +133,25 @@ class BookingViewModel {
         NotificationService.send(to: activity.providerId, kind: .booking, title: "New booking", message: booking.userName + " booked " + activity.title)
 
         if !isFull {
-            ReminderService.schedule(id: "booking-" + booking.id, title: "Tomorrow: " + activity.title, body: session.date.shortDateTimeText + " · " + activity.area + ". Booking " + booking.reference, at: session.date)
+            ReminderService.schedule(id: "booking-" + booking.id, title: "Reminder: " + activity.title, body: session.date.shortDateTimeText + " · " + activity.area + ". Booking " + booking.reference, at: session.date)
         }
         return booking
     }
 
-    /// "HUWA-7K2Q9": 5 letters and numbers that are easy to read.
+    // "HUWA-7K2Q9": 5 letters and numbers that are easy to read.
     func makeReference() -> String {
         let characters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
         return "HUWA-" + String((0..<5).map { _ in characters.randomElement()! })
     }
 
-    /// Loads one activity.
+    // Loads one activity.
     func activity(id: String) async -> Activity? {
         guard !isPreview else { return SampleData.activities.first { $0.id == id } }
         return try? await db.collection("activities").document(id).getDocument(as: Activity.self)
     }
 
 
-    /// Bookings can be cancelled up to 24 hours before.
+    // Bookings can be cancelled up to 24 hours before.
     func canCancel(_ booking: Booking) -> Bool {
         (booking.status == .confirmed || booking.status == .waitlisted) && booking.date.timeIntervalSinceNow > 86_400
     }

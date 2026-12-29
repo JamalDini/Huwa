@@ -43,7 +43,7 @@ struct ActivityMapView: View {
                     .tint(Theme.brown)
                     .tag(activity.id)
             }
-        }
+        }.mapControls { MapUserLocationButton() }
         .safeAreaInset(edge: .top) {
             VStack(spacing: Theme.spacingS) {
                 SearchBar(text: $searchText)
