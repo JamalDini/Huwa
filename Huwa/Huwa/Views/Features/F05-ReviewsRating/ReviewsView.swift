@@ -36,7 +36,7 @@ struct ReviewsView: View {
     }
 
     @State private var reportReason = "Spam or advertising"
-
+    @State private var otherReason = ""
     let reportReasons = ["Spam or advertising", "Offensive or hateful", "False or misleading", "Not about this activity", "Something else"]
 
     var body: some View {
@@ -48,7 +48,6 @@ struct ReviewsView: View {
                     .font(.subheadline)
                     .foregroundStyle(Theme.ink2)
 
-                // Figma: rating summary with a bar for each star
                 HStack(spacing: Theme.spacingM) {
                     VStack(spacing: 4) {
                         Text(count == 0 ? "–" : String(format: "%.1f", average))
@@ -142,7 +141,6 @@ struct ReviewsView: View {
         .errorAlert($viewModel.errorMessage)
     }
 
-    /// Figma: Report-Review
     var reportSheet: some View {
         VStack(alignment: .leading, spacing: Theme.spacingM) {
             Text("Report this review")
@@ -163,13 +161,22 @@ struct ReviewsView: View {
                 }
                 .buttonStyle(.plain)
             }
+            if reportReason == "Something else" {
+                TextField("Tell us what's wrong", text: $otherReason, axis: .vertical)
+                    .lineLimit(3...5)
+                    .padding(12)
+                    .background(Theme.card, in: .rect(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.line))
+            }
             Text("Reports are anonymous and reviewed by an admin.")
                 .font(.caption)
                 .foregroundStyle(Theme.ink2)
             Button("Submit report") {
-                report(reportReason)
+                let text = otherReason.trimmingCharacters(in: .whitespacesAndNewlines)
+                report(reportReason == "Something else" ? "Something else: " + text : reportReason)
             }
             .buttonStyle(.huwa(.primary))
+            .disabled(reportReason == "Something else" && otherReason.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         }
         .padding()
         .huwaScreenBackground()
@@ -189,6 +196,7 @@ struct ReviewsView: View {
             do {
                 try await viewModel.report(review, reason: reason, activityTitle: activity.title, reporterId: user.id)
                 reviewToReport = nil
+                otherReason = ""
             } catch {
                 viewModel.errorMessage = error.localizedDescription
             }

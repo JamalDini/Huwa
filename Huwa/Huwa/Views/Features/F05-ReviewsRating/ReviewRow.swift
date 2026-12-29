@@ -15,15 +15,22 @@ struct ReviewRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.spacingS) {
             HStack(spacing: 10) {
-                AvatarView(initials: String(review.userName.split(separator: " ").compactMap { $0.first }.prefix(2)), size: 40)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(review.userName)
-                        .font(.headline)
-                        .foregroundStyle(Theme.ink)
-                    Text(review.date.formatted(.relative(presentation: .named)))
-                        .font(.caption)
-                        .foregroundStyle(Theme.ink3)
+                NavigationLink {
+                    ProfileLoaderView(userId: review.userId)
+                } label: {
+                    HStack(spacing: 10) {
+                        AvatarView(initials: String(review.userName.split(separator: " ").compactMap { $0.first }.prefix(2)), size: 40)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(review.userName)
+                                .font(.headline)
+                                .foregroundStyle(Theme.ink)
+                            Text(review.date.formatted(.relative(presentation: .named)))
+                                .font(.caption)
+                                .foregroundStyle(Theme.ink3)
+                        }
+                    }
                 }
+                .buttonStyle(.plain)
                 Spacer()
                 Text(String(repeating: "★", count: review.rating) + String(repeating: "☆", count: 5 - review.rating))
                     .font(.caption)

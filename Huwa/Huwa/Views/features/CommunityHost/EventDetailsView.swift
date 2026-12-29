@@ -39,17 +39,26 @@ struct EventDetailsView: View {
                     .font(.largeTitle.bold())
                     .foregroundStyle(Theme.ink)
 
-                HStack(spacing: 12) {
-                    AvatarView(initials: String(current.hostName.prefix(2)).uppercased())
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(current.hostName)
-                            .font(.headline)
-                        Text("Community Host")
-                            .font(.footnote)
-                            .foregroundStyle(Theme.ink2)
+                NavigationLink {
+                    ProfileLoaderView(userId: current.hostId)
+                } label: {
+                    HStack(spacing: 12) {
+                        AvatarView(initials: String(current.hostName.prefix(2)).uppercased())
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(current.hostName)
+                                .font(.headline)
+                                .foregroundStyle(Theme.ink)
+                            Text("Community Host")
+                                .font(.footnote)
+                                .foregroundStyle(Theme.ink2)
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .foregroundStyle(Theme.ink3)
                     }
+                    .huwaCard(padding: 12)
                 }
-                .huwaCard(padding: 12)
+                .buttonStyle(.plain)
 
                 VStack(alignment: .leading, spacing: Theme.spacingM) {
                     row("calendar", "When", current.date.formatted(date: .complete, time: .shortened))
@@ -66,19 +75,28 @@ struct EventDetailsView: View {
                 }
 
                 if isGoing, let id = auth.profile?.id {
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(spacing: 8) {
                         Label("You're going! We'll send you updates from the host.", systemImage: "checkmark.circle.fill")
                             .font(.subheadline)
                             .foregroundStyle(Theme.success)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         Divider()
-                        Text(current.ticketPrice > 0 ? "Your ticket" : "Your entry code")
+                        Text(current.ticketPrice > 0 ? "Your ticket" : "Your entry pass")
                             .font(.caption)
                             .foregroundStyle(Theme.ink2)
-                        Text(current.ticketCode(for: id))
-                            .font(.title3.monospaced().bold())
+                        qrCodeImage(current.ticketCode(for: id))
+                            .interpolation(.none)                // keeps the QR sharp
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 180, height: 180)
+                            .padding(10)
+                            .background(.white, in: .rect(cornerRadius: 12))
+                            .accessibilityLabel("Ticket QR code")
+                        Text(current.ticketCode(for: id))      // backup if the QR can't be scanned
+                            .font(.footnote.monospaced().weight(.semibold))
                             .foregroundStyle(Theme.ink)
                             .textSelection(.enabled)
-                        Text("Show this code to the host at the event.")
+                        Text("Show this QR code to the host at the event.")
                             .font(.caption)
                             .foregroundStyle(Theme.ink2)
                     }
@@ -127,7 +145,7 @@ struct EventDetailsView: View {
                     } else if current.ticketPrice > 0 {
                         showPayment = true
                     } else {
-                        toggleJoin()
+                        toggleJoin()                
                     }
                 }
                 .buttonStyle(.huwa(isGoing ? .outline : .primary))
