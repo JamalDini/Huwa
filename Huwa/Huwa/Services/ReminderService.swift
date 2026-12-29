@@ -43,4 +43,3 @@ final class ReminderService: NSObject, UNUserNotificationCenterDelegate {
         [.banner, .sound]
     }
 }
-
