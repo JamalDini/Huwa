@@ -5,7 +5,7 @@
 import Foundation
 
 struct AppUser: Identifiable, Hashable, Codable {
-    var id = UUID().uuidString
+    var id: String = UUID().uuidString
     var firstName: String
     var lastName: String
     var email: String
@@ -20,8 +20,15 @@ struct AppUser: Identifiable, Hashable, Codable {
     var followingIds: [String]
     var savedActivityIds: [String]
     var searchRadiusKm: Double
-    /// Shown instead of the name for providers and hosts, e.g. "Sand Studio Bahrain"
+    // Shown instead of the name for providers and hosts.
     var businessName: String?
+    // The super admin can change anyone's role and add admins. Set by hand in Firebase.
+    var isSuperAdmin: Bool? = nil
+
+    var isSuper: Bool { isSuperAdmin == true }
+
+    // A tick which the super admin gives to trusted providers and hosts.
+    var isVerified: Bool? = nil
 }
 
 enum UserRole: String, CaseIterable, Codable {

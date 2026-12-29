@@ -21,8 +21,6 @@ class AdminViewModel {
     @ObservationIgnored private var listeners: [ListenerRegistration] = []
     private var db: Firestore { Firestore.firestore() }
 
-
-
     func startListening() {
         guard !isPreview, listeners.isEmpty else { return }
         listeners.append(db.collection("activities").whereField("status", isEqualTo: ApprovalStatus.pending.rawValue)
@@ -50,14 +48,12 @@ class AdminViewModel {
             })
     }
 
-
+    // Keeps a record of every admin action.
     func log(_ text: String, admin: AppUser) throws {
         let action = AdminAction(adminName: admin.firstName, text: text, date: Date())
         try db.collection("adminLog").document(action.id).setData(from: action)
         Analytics.logEvent("admin_action", parameters: ["action": text])
     }
-
-
 
     func review(activity: Activity, approve: Bool, note: String?, admin: AppUser) throws {
         guard !isPreview else { return }
@@ -94,18 +90,12 @@ class AdminViewModel {
         try log((approve ? "Approved role for " : "Rejected role for ") + application.userName, admin: admin)
     }
 
-
-
     func removeContent(of report: Report, admin: AppUser) async throws {
         guard !isPreview else { return }
         let target = db.collection(collectionName(for: report.targetType)).document(report.targetId)
         switch report.targetType {
         case .review:
             try await target.updateData(["isHidden": true])
-            //  after his ReviewsViewModel is merged, remove the // from these 3 lines
-            // if let review = try? await target.getDocument(as: Review.self) {
-            //     await ReviewsViewModel.updateRating(activityId: review.activityId)
-            // }
         case .post:
             try await target.delete()
         case .activity:
@@ -128,11 +118,26 @@ class AdminViewModel {
     }
 
     func toggleSuspend(_ user: AppUser, admin: AppUser) throws {
-        guard !isPreview, user.role != .admin else { return }
+        // Admins can suspend normal users. Only the super admin can suspend another admin.
+        // Nobody can suspend the super admin or themselves.
+        guard !isPreview, !user.isSuper, user.id != admin.id, user.role != .admin || admin.isSuper else { return }
         var changed = user
         changed.isSuspended.toggle()
         try db.collection("users").document(changed.id).setData(from: changed)
         try log((changed.isSuspended ? "Suspended " : "Unsuspended ") + user.email, admin: admin)
+    }
+
+    // Only the super admin can change roles (for example make someone an Admin).
+    func setRole(_ user: AppUser, to role: UserRole, admin: AppUser) throws {
+        guard !isPreview, admin.isSuper, !user.isSuper, user.id != admin.id, user.role != role else { return }
+        var changed = user
+        changed.role = role
+        if (role == .host || role == .provider) && changed.businessName == nil {
+            changed.businessName = user.firstName + " " + user.lastName
+        }
+        try db.collection("users").document(changed.id).setData(from: changed)
+        try log("Changed role of " + user.email + " to " + role.rawValue, admin: admin)
+        NotificationService.send(to: user.id, kind: .approval, title: "Your role changed", message: "You are now a " + role.rawValue)
     }
 
     private func collectionName(for target: ReportTarget) -> String {
