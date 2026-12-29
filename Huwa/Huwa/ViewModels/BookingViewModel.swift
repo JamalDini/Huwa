@@ -50,7 +50,12 @@ class BookingViewModel {
                     self?.errorMessage = error.localizedDescription
                     return
                 }
-                self?.myBookings = (snapshot?.documents ?? []).compactMap { try? $0.data(as: Booking.self) }
+                let bookings = (snapshot?.documents ?? []).compactMap { try? $0.data(as: Booking.self) }
+                self?.myBookings = bookings
+                // If the provider cancelled a booking, remove its reminder on this phone
+                for booking in bookings where booking.status == .cancelled {
+                    ReminderService.cancel(id: "booking-" + booking.id)
+                }
             })
     }
 
@@ -126,6 +131,10 @@ class BookingViewModel {
         Analytics.logEvent("book_activity", parameters: ["title": activity.title, "participants": participants, "waitlisted": isFull ? "yes" : "no"])
         NotificationService.send(to: user.id, kind: .booking, title: isFull ? "Added to the waitlist" : "Booking confirmed", message: activity.title + ", " + session.date.shortDateTimeText)
         NotificationService.send(to: activity.providerId, kind: .booking, title: "New booking", message: booking.userName + " booked " + activity.title)
+
+        if !isFull {
+            ReminderService.schedule(id: "booking-" + booking.id, title: "Tomorrow: " + activity.title, body: session.date.shortDateTimeText + " · " + activity.area + ". Booking " + booking.reference, at: session.date)
+        }
         return booking
     }
 
@@ -168,6 +177,7 @@ class BookingViewModel {
                 NotificationService.send(to: next.userId, kind: .booking, title: "A spot opened", message: next.activityTitle + ", " + next.date.shortDateTimeText + ". Book it now before someone else does.")
             }
         }
+        ReminderService.cancel(id: "booking-" + booking.id)
         Analytics.logEvent("cancel_booking", parameters: ["title": booking.activityTitle])
         NotificationService.send(to: booking.userId, kind: .booking, title: "Booking cancelled", message: booking.activityTitle)
     }
