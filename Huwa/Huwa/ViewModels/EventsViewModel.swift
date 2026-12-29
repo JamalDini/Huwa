@@ -34,7 +34,12 @@ class EventsViewModel {
                 self?.errorMessage = error.localizedDescription
                 return
             }
-            self?.events = (snapshot?.documents ?? []).compactMap { try? $0.data(as: CommunityEvent.self) }
+            let events = (snapshot?.documents ?? []).compactMap { try? $0.data(as: CommunityEvent.self) }
+            self?.events = events
+            // If the host cancelled an event, remove its reminder on this phone
+            for event in events where event.status == .cancelled {
+                ReminderService.cancel(id: "event-" + event.id)
+            }
         }
     }
 
@@ -61,6 +66,7 @@ class EventsViewModel {
         var changed = event
         if changed.attendeeIds.contains(userId) {
             changed.attendeeIds.removeAll { $0 == userId }
+            ReminderService.cancel(id: "event-" + changed.id)
         } else if changed.attendeeIds.count >= changed.capacity {
             throw EventError.full
         } else if changed.status != .approved {
@@ -70,6 +76,8 @@ class EventsViewModel {
             if !isPreview {
                 Analytics.logEvent(AnalyticsEventJoinGroup, parameters: [AnalyticsParameterGroupID: changed.id])
                 NotificationService.send(to: userId, kind: .event, title: "You're going!", message: changed.title)
+                // Reminder on the phone the day before
+                ReminderService.schedule(id: "event-" + changed.id, title: "Tomorrow: " + changed.title, body: changed.date.formatted(date: .omitted, time: .shortened) + " · " + changed.locationName, at: changed.date)
             }
         }
         guard !isPreview else { return }
@@ -82,7 +90,6 @@ class EventsViewModel {
             attendees = []
             return
         }
-        // Firestore allows up to 30 ids in one "in" query
         let snapshot = try? await db.collection("users")
             .whereField(FieldPath.documentID(), in: Array(event.attendeeIds.prefix(30)))
             .getDocuments()

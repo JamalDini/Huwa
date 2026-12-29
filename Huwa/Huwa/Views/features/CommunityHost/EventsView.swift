@@ -10,7 +10,7 @@ struct EventsView: View {
     @State private var category: String?
     @State private var selectedDay: Date?
     @State private var onlyFree = false
-    @State private var onlyGoing = false
+    @State private var onlyGoing = false     
 
     var week: [Date] {
         (0..<7).map { Calendar.current.startOfDay(for: Date()).addingTimeInterval(Double($0) * 86_400) }

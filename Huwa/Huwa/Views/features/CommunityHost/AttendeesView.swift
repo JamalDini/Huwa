@@ -11,6 +11,8 @@ struct AttendeesView: View {
     @State private var searchText = ""
     @State private var updateText = ""
     @State private var showAnnouncement = false
+    @State private var showScanner = false
+    @State private var checkedIn: Set<String> = []      // scanned their ticket
 
     var myEvents: [CommunityEvent] {
         viewModel.events(hostedBy: auth.profile?.id ?? "").filter { $0.status != .cancelled }
@@ -42,9 +44,20 @@ struct AttendeesView: View {
 
                     HStack {
                         stat("\(event.attendeeIds.count)", "Going")
+                        stat("\(checkedIn.count)", "Checked in")
                         stat("\(max(0, event.capacity - event.attendeeIds.count))", "Spots left")
                     }
                     .huwaCard()
+
+                    Button("Scan tickets", systemImage: "qrcode.viewfinder") {
+                        showScanner = true
+                    }
+                    .buttonStyle(.huwa(.outline))
+                    .sheet(isPresented: $showScanner) {
+                        TicketScannerView(event: event, attendees: viewModel.attendees, checkedIn: checkedIn) { id in
+                            checkedIn.insert(id)
+                        }
+                    }
 
                     Button("Send announcement", systemImage: "megaphone") {
                         updateText = ""
@@ -56,6 +69,9 @@ struct AttendeesView: View {
 
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 320), alignment: .top)], spacing: Theme.spacingM) {
                         ForEach(shownAttendees) { user in
+                            NavigationLink {
+                                ProfileLoaderView(userId: user.id)
+                            } label: {
                             HStack(spacing: 12) {
                                 AvatarView(initials: String(user.firstName.prefix(1) + user.lastName.prefix(1)), size: 40)
                                 VStack(alignment: .leading, spacing: 2) {
@@ -67,11 +83,18 @@ struct AttendeesView: View {
                                         .foregroundStyle(Theme.ink2)
                                 }
                                 Spacer()
-                                Text(event.ticketCode(for: user.id))
-                                    .font(.caption.monospaced().weight(.semibold))
-                                    .foregroundStyle(Theme.brown)
+                                if checkedIn.contains(user.id) {
+                                    StatusBadge(text: "Checked in", color: Theme.success, background: Theme.successBackground)
+                                } else {
+                                    // The same code the attendee sees under their QR
+                                    Text(event.ticketCode(for: user.id))
+                                        .font(.caption.monospaced().weight(.semibold))
+                                        .foregroundStyle(Theme.brown)
+                                }
                             }
                             .huwaCard(padding: 12)
+                            }
+                            .buttonStyle(.plain)
                         }
                     }
                 }
@@ -83,6 +106,11 @@ struct AttendeesView: View {
         .huwaScreenBackground()
         .navigationTitle("Attendees")
         .onAppear { viewModel.startListening() }
+        .task(id: selected?.id) {
+            if let event = selected {
+                checkedIn = await EventCheckIn.load(eventId: event.id)
+            }
+        }
         .task(id: selected?.attendeeIds) {
             if let event = selected {
                 await viewModel.loadAttendees(of: event)
