@@ -92,20 +92,22 @@ struct ProviderDashboardView: View {
 
 
     func header(_ user: AppUser) -> some View {
-        HStack(spacing: 12) {
-            AvatarView(initials: String(user.firstName.prefix(1) + user.lastName.prefix(1)), size: 52)   // Opened from Profile, so no link back
-            VStack(alignment: .leading, spacing: 2) {
+        HStack(alignment: .center, spacing: 14) {
+            AvatarView(initials: String(user.firstName.prefix(1) + user.lastName.prefix(1)), size: 56)
+            VStack(alignment: .leading, spacing: 6) {
                 Text("Hi, " + user.firstName)
                     .font(.title2.bold())
                     .foregroundStyle(Theme.ink)
+                    .lineLimit(1)
                 if let business = user.businessName {
                     Text(business)
-                        .font(.footnote)
+                        .font(.subheadline)
                         .foregroundStyle(Theme.ink2)
                 }
                 StatusBadge(text: user.role.rawValue, color: .white, background: Theme.brown)
+                    .padding(.top, 2)
             }
-            Spacer()
+            Spacer(minLength: 8)
             IconCircleButton(systemImage: "rectangle.portrait.and.arrow.right", label: "Log out") {
                 do {
                     try auth.signOut()
@@ -114,6 +116,7 @@ struct ProviderDashboardView: View {
                 }
             }
         }
+        .padding(.bottom, Theme.spacingS)
     }
 
     var attentionCard: some View {

@@ -1,3 +1,6 @@
+//
+//  ProfileView.swift
+//
 
 import SwiftUI
 
@@ -7,6 +10,7 @@ struct ProfileView: View {
     @State private var isConfirmingLogout = false
     @State private var errorMessage: String?
     @AppStorage(RoleTabView.modeKey) private var showRoleTabs = false
+    @State private var isConfirmingSwitch = false
 
     var body: some View {
         if let user = auth.profile {
@@ -47,31 +51,24 @@ struct ProfileView: View {
                     }
                     .huwaCard(padding: 0)
 
-                    // Hosts, providers and admins are normal users too.
-                    // This button switches the tab bar between the explorer tabs and their role tabs.
                     if user.role != .explorer {
                         sectionLabel("View mode")
-                        Button {
-                            showRoleTabs.toggle()
-                        } label: {
-                            HStack(spacing: 12) {
-                                Image(systemName: "arrow.left.arrow.right")
-                                    .foregroundStyle(Theme.brown)
-                                    .frame(width: 34, height: 34)
-                                    .background(Theme.sand, in: .rect(cornerRadius: 8))
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(showRoleTabs ? "Switch to Explorer view" : "Switch to " + user.role.rawValue + " view")
-                                        .foregroundStyle(Theme.ink)
-                                    Text(showRoleTabs ? "Discover, book and log experiences" : "Open your " + user.role.rawValue.lowercased() + " tools")
-                                        .font(.footnote)
-                                        .foregroundStyle(Theme.ink2)
-                                }
-                                Spacer()
+                        VStack(alignment: .leading, spacing: 10) {
+                            Label(showRoleTabs ? "You're in the " + user.role.rawValue + " view" : "You're in the Explorer view",
+                                  systemImage: showRoleTabs ? "briefcase.fill" : "safari.fill")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(Theme.ink)
+                            Text(showRoleTabs ? "Switch back to discover, book and log experiences." : "Switch to manage your " + user.role.rawValue.lowercased() + " tools.")
+                                .font(.footnote)
+                                .foregroundStyle(Theme.ink2)
+                            Button(showRoleTabs ? "Switch to Explorer view" : "Switch to " + user.role.rawValue + " view",
+                                   systemImage: "arrow.left.arrow.right") {
+                                isConfirmingSwitch = true
                             }
-                            .padding()
+                            .buttonStyle(.huwa(.primary))
                         }
-                        .buttonStyle(.plain)
-                        .huwaCard(padding: 0)
+                        .huwaCard()
+                        .overlay(RoundedRectangle(cornerRadius: Theme.cornerRadius).stroke(Theme.brown, lineWidth: 1.5))
                     }
 
                     sectionLabel("Account")
@@ -102,13 +99,21 @@ struct ProfileView: View {
             .huwaScreenBackground()
             .navigationTitle("Profile")
             .errorAlert($errorMessage)
-            .task {
-                await viewModel.loadStats(userId: user.id)
+            .alert(switchTitle, isPresented: $isConfirmingSwitch) {
+                Button("Switch") {
+                    showRoleTabs.toggle()
+                }
+                Button("Cancel", role: .cancel) { }
+            } message: {
+                Text(switchMessage)
+            }
+            .onAppear {
+                Task { await viewModel.loadStats(userId: user.id) }
             }
             .confirmationDialog("Log out of Huwa?", isPresented: $isConfirmingLogout, titleVisibility: .visible) {
                 Button("Log out", role: .destructive) {
                     do {
-                        try auth.signOut()        // RootView returns to LoginView
+                        try auth.signOut()
                     } catch {
                         errorMessage = error.localizedDescription
                     }
@@ -116,6 +121,7 @@ struct ProfileView: View {
             }
         }
     }
+
 
     func header(_ user: AppUser) -> some View {
         HStack(spacing: Theme.spacingM) {
@@ -158,6 +164,26 @@ struct ProfileView: View {
                 .foregroundStyle(Theme.ink2)
         }
         .frame(maxWidth: .infinity)
+    }
+
+
+    var switchTitle: String {
+        let role = auth.profile?.role.rawValue ?? ""
+        return showRoleTabs ? "Switch to Explorer view?" : "Switch to " + role + " view?"
+    }
+
+    var switchMessage: String {
+        if showRoleTabs {
+            return "Your tabs will change back to Home, Events, Map, My Log and Profile."
+        }
+        let tabs: String
+        switch auth.profile?.role {
+        case .host: tabs = "Home, Create, Attendees and Profile"
+        case .provider: tabs = "Dashboard, Listings, Bookings, Reviews and Profile"
+        case .admin: tabs = "Overview, Approvals, Reports, Users and Profile"
+        default: tabs = "your tools"
+        }
+        return "Your tabs will change to " + tabs + ". You can switch back from Profile any time."
     }
 
     func sectionLabel(_ text: String) -> some View {
