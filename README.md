@@ -40,11 +40,11 @@ TEST ACCOUNTS
 All accounts use the same password: huwa1234
 
 Role                      Email
-Admin (Super Admin)       mohammed@admin.huwa.bh
-Community Host            ahmed@host.huwa.bh
-Activity Provider         abdulaziz@provider.huwa.bh
-Explorer                  abbas@gmail.com
-Explorer                  jamal@gmail.com
+- Admin (Super Admin)       mohammed@admin.huwa.bh
+- Community Host            ahmed@host.huwa.bh
+- Activity Provider         abdulaziz@provider.huwa.bh
+- Explorer                  abbas@gmail.com
+- Explorer                  jamal@gmail.com
 
 Host, Provider and Admin accounts can switch to the normal Explorer view
 from Profile > View mode.
