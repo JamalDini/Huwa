@@ -2,8 +2,6 @@
 //  ShareExperienceView.swift
 //  Huwa
 //
-//  Figma: Share-Preview, Share-Done
-//
 
 import SwiftUI
 
@@ -110,9 +108,4 @@ struct ShareExperienceView: View {
             viewModel.errorMessage = error.localizedDescription
         }
     }
-}
-
-#Preview {
-    ShareExperienceView(entry: SampleData.kayakLog, viewModel: .preview)
-        .environment(AuthViewModel.preview(0))
 }

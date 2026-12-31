@@ -74,7 +74,9 @@ class AuthViewModel {
         let auth = AuthViewModel()
         auth.isPreview = true
         auth.isCheckingSession = false
-        auth.profile = SampleData.users[index]
+        // A simple pretend user for Xcode previews: 0-1 explorer, 2 host, 3 provider, 4 admin
+        let roles: [UserRole] = [.explorer, .explorer, .host, .provider, .admin]
+        auth.profile = AppUser(id: "preview-user", firstName: "Preview", lastName: "User", email: "preview@huwa.bh", role: roles[min(index, roles.count - 1)], interests: [], homeArea: "Manama", bio: "", photoURL: nil, points: 0, isProfilePublic: true, isSuspended: false, followingIds: [], savedActivityIds: [], searchRadiusKm: 10, businessName: nil)
         return auth
     }
 }

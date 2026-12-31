@@ -81,7 +81,7 @@ class ProviderViewModel {
         bookingsThisMonth.reduce(0) { $0 + $1.totalPrice }
     }
 
-    /// Bookings in each of the last 6 weeks, for the chart.
+    // Bookings in each of the last 6 weeks, for the chart.
     var bookingsPerWeek: [(week: String, count: Int)] {
         (0..<6).reversed().map { weeksAgo in
             let end = Date().addingTimeInterval(Double(-weeksAgo) * 7 * 86_400)
@@ -142,10 +142,6 @@ class ProviderViewModel {
     static var preview: ProviderViewModel {
         let viewModel = ProviderViewModel()
         viewModel.isPreview = true
-        viewModel.myActivities = SampleData.activities
-        viewModel.myBookings = SampleData.bookings
-        viewModel.allReviews = SampleData.reviews
-        viewModel.sessions = SampleData.sessions.filter { $0.activityId == SampleData.pottery.id }
         return viewModel
     }
 }

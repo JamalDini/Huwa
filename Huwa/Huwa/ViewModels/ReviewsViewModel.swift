@@ -104,7 +104,6 @@ class ReviewsViewModel {
     static var preview: ReviewsViewModel {
         let viewModel = ReviewsViewModel()
         viewModel.isPreview = true
-        viewModel.reviews = SampleData.reviews
         viewModel.canReview = true
         return viewModel
     }

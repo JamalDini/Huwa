@@ -249,7 +249,7 @@ struct ActivityFormView: View {
         item.minimumAge = minimumAge
         item.area = area.name
         item.address = address
-        item.latitude = pinLatitude ?? area.latitude      
+        item.latitude = pinLatitude ?? area.latitude
         item.longitude = pinLongitude ?? area.longitude
         item.included = items
         item.imageURL = imageURL
@@ -265,11 +265,4 @@ struct ActivityFormView: View {
             }
         }
     }
-}
-
-#Preview {
-    NavigationStack {
-        ActivityFormView(activity: SampleData.pottery, viewModel: .preview)
-    }
-    .environment(AuthViewModel.preview(3))
 }

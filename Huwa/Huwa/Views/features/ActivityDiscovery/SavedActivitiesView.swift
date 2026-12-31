@@ -84,7 +84,6 @@ struct SavedActivitiesView: View {
 
 #Preview {
     let auth = AuthViewModel.preview(0)
-    auth.profile?.savedActivityIds = [SampleData.kayak.id]
     return NavigationStack {
         SavedActivitiesView(viewModel: .preview)
     }

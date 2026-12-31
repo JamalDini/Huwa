@@ -118,10 +118,3 @@ struct WriteReviewView: View {
         }
     }
 }
-
-#Preview {
-    NavigationStack {
-        WriteReviewView(activity: SampleData.kayak, viewModel: .preview)
-    }
-    .environment(AuthViewModel.preview(0))
-}

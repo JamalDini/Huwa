@@ -44,7 +44,7 @@ struct ExperienceDetailsView: View {
                 }
                 .huwaCard()
 
-                if entry.points > 0 {                       
+                if entry.points > 0 {
                     Label("+\(entry.points) pts", systemImage: "sparkles")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Theme.caramel)
@@ -131,11 +131,4 @@ struct ExperienceDetailsView: View {
         try? viewModel.update(changed)
         dismiss()
     }
-}
-
-#Preview {
-    NavigationStack {
-        ExperienceDetailsView(entry: SampleData.kayakLog, viewModel: .preview)
-    }
-    .environment(AuthViewModel.preview(0))
 }

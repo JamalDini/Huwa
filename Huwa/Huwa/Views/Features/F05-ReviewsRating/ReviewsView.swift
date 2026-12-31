@@ -203,10 +203,3 @@ struct ReviewsView: View {
         }
     }
 }
-
-#Preview {
-    NavigationStack {
-        ReviewsView(activity: SampleData.kayak, viewModel: .preview)
-    }
-    .environment(AuthViewModel.preview(0))
-}

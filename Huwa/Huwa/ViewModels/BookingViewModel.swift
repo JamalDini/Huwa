@@ -146,7 +146,7 @@ class BookingViewModel {
 
     // Loads one activity.
     func activity(id: String) async -> Activity? {
-        guard !isPreview else { return SampleData.activities.first { $0.id == id } }
+        guard !isPreview else { return nil }
         return try? await db.collection("activities").document(id).getDocument(as: Activity.self)
     }
 
@@ -209,8 +209,6 @@ class BookingViewModel {
     static var preview: BookingViewModel {
         let viewModel = BookingViewModel()
         viewModel.isPreview = true
-        viewModel.sessions = SampleData.sessions.filter { $0.activityId == SampleData.pottery.id }
-        viewModel.myBookings = SampleData.bookings.filter { $0.userId == SampleData.abbas.id }
         return viewModel
     }
 }

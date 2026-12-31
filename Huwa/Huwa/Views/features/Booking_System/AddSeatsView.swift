@@ -101,8 +101,3 @@ struct AddSeatsView: View {
         }
     }
 }
-
-#Preview {
-    AddSeatsView(booking: SampleData.bookings[0], viewModel: .preview)
-        .environment(AuthViewModel.preview(0))
-}

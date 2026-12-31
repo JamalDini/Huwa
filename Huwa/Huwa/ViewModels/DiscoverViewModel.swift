@@ -83,7 +83,6 @@ class DiscoverViewModel {
     static var preview: DiscoverViewModel {
         let viewModel = DiscoverViewModel()
         viewModel.isPreview = true
-        viewModel.activities = SampleData.activities.filter { $0.status == .approved }
         return viewModel
     }
 }

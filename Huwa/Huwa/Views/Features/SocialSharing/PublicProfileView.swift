@@ -101,10 +101,3 @@ struct PublicProfileView: View {
         }
     }
 }
-
-#Preview {
-    NavigationStack {
-        PublicProfileView(user: SampleData.jamal, viewModel: .preview)
-    }
-    .environment(AuthViewModel.preview(0))
-}

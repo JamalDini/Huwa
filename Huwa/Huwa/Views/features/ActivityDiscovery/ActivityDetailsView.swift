@@ -79,7 +79,7 @@ struct ActivityDetailsView: View {
                                     .foregroundStyle(Theme.ink)
                             } icon: {
                                 Image(systemName: "checkmark.circle.fill")
-                                    .foregroundStyle(Theme.brown)       
+                                    .foregroundStyle(Theme.brown)        // brand colour, not system blue
                             }
                         }
                     }
@@ -142,11 +142,4 @@ struct ActivityDetailsView: View {
         place.name = activity.title
         place.openInMaps(launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDriving])
     }
-}
-
-#Preview {
-    NavigationStack {
-        ActivityDetailsView(activity: SampleData.pottery, viewModel: .preview)
-    }
-    .environment(AuthViewModel.preview(0))
 }

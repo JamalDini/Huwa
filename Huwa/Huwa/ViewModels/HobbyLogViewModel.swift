@@ -117,9 +117,6 @@ class HobbyLogViewModel {
     static var preview: HobbyLogViewModel {
         let viewModel = HobbyLogViewModel()
         viewModel.isPreview = true
-        viewModel.experiences = SampleData.experiences
-        viewModel.completedBookings = SampleData.bookings.filter { $0.userId == SampleData.abbas.id && $0.status == .completed }
-        viewModel.earnedBadges = SampleData.earnedBadges
         return viewModel
     }
 }

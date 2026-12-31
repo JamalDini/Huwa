@@ -119,8 +119,6 @@ class EventsViewModel {
     static var preview: EventsViewModel {
         let viewModel = EventsViewModel()
         viewModel.isPreview = true
-        viewModel.events = SampleData.events
-        viewModel.attendees = [SampleData.abbas]
         return viewModel
     }
 }

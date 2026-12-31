@@ -136,10 +136,3 @@ struct BookingConfirmationView: View {
         return Image(systemName: "qrcode")
     }
 }
-
-#Preview("Booking confirmed") {
-    NavigationStack {
-        BookingConfirmationView(booking: SampleData.abbasPottery, onDone: {}, viewModel: .preview)
-    }
-    .environment(AuthViewModel.preview(0))
-}

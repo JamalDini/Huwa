@@ -42,7 +42,6 @@ class NotificationsViewModel {
     static var preview: NotificationsViewModel {
         let viewModel = NotificationsViewModel()
         viewModel.isPreview = true
-        viewModel.notifications = SampleData.notifications
         return viewModel
     }
 }

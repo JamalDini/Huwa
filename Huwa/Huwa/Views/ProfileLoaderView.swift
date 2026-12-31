@@ -30,7 +30,7 @@ struct ProfileLoaderView: View {
 
 #Preview {
     NavigationStack {
-        ProfileLoaderView(userId: SampleData.jamal.id)
+        ProfileLoaderView(userId: "preview-user")
     }
     .environment(AuthViewModel.preview(0))
 }

@@ -2,8 +2,6 @@
 //  ReviewRow.swift
 //  Huwa
 //
-//  One review card (Figma: Reviews).
-//
 
 import SwiftUI
 
@@ -70,11 +68,4 @@ struct ReviewRow: View {
             .buttonStyle(.borderless)
         }
     }
-}
-
-#Preview {
-    ReviewRow(review: SampleData.potteryReview, onHelpful: {}, onReport: {})
-        .huwaCard()
-        .padding()
-        .huwaScreenBackground()
 }

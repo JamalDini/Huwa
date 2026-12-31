@@ -109,9 +109,6 @@ class SocialViewModel {
     static var preview: SocialViewModel {
         let viewModel = SocialViewModel()
         viewModel.isPreview = true
-        viewModel.posts = SampleData.posts
-        viewModel.users = SampleData.users
-        viewModel.publicExperiences = SampleData.experiences.filter { $0.isPublic }
         return viewModel
     }
 }

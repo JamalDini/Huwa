@@ -312,7 +312,7 @@ struct BookingView: View {
             }
             .font(.subheadline.bold())
             .foregroundStyle(Theme.caramel)
-        } 
+        }
         .padding()
         .background(Theme.brownDark, in: .rect(cornerRadius: Theme.cornerRadius))
     }
@@ -348,11 +348,4 @@ struct BookingView: View {
             errorMessage = error.localizedDescription
         }
     }
-}
-
-#Preview("Booking") {
-    NavigationStack {
-        BookingView(activity: SampleData.pottery, viewModel: .preview)
-    }
-    .environment(AuthViewModel.preview(0))
 }

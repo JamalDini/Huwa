@@ -213,10 +213,3 @@ extension CommunityEvent {
         "EVT-" + String(id.prefix(4)).uppercased() + "-" + String(userId.suffix(4)).uppercased()
     }
 }
-
-#Preview {
-    NavigationStack {
-        EventDetailsView(event: SampleData.cleanUp, viewModel: .preview)
-    }
-    .environment(AuthViewModel.preview(0))
-}

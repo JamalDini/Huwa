@@ -172,12 +172,6 @@ class AdminViewModel {
     static var preview: AdminViewModel {
         let viewModel = AdminViewModel()
         viewModel.isPreview = true
-        viewModel.pendingActivities = SampleData.activities.filter { $0.status == .pending }
-        viewModel.pendingEvents = SampleData.events.filter { $0.status == .pending }
-        viewModel.pendingApplications = SampleData.roleApplications
-        viewModel.openReports = SampleData.reports
-        viewModel.users = SampleData.users
-        viewModel.adminLog = SampleData.adminLog
         return viewModel
     }
 }
